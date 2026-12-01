@@ -81,6 +81,9 @@ public sealed record HistoricalFillQuery : PaginationParameters
     /// <summary>Market ticker filter.</summary>
     public string? Ticker { get; init; }
 
+    /// <summary>Filter by up to 100 market tickers.</summary>
+    public IReadOnlyList<string>? Tickers { get; init; }
+
     /// <summary>Minimum fill timestamp.</summary>
     public DateTimeOffset? MinTimestamp { get; init; }
 
@@ -91,11 +94,32 @@ public sealed record HistoricalFillQuery : PaginationParameters
     public int? Subaccount { get; init; }
 
     /// <summary>Builds the encoded query string.</summary>
-    public string ToQueryString() => BuildTickerTimestampAndSubaccountQuery(this, Ticker, MinTimestamp, MaxTimestamp, Subaccount);
+    public string ToQueryString() => BuildTickerTimestampAndSubaccountQuery(
+        this,
+        Ticker,
+        Tickers,
+        MinTimestamp,
+        MaxTimestamp,
+        Subaccount);
 
     internal static string BuildTickerTimestampAndSubaccountQuery(
         PaginationParameters pagination,
         string? ticker,
+        DateTimeOffset? minTimestamp,
+        DateTimeOffset? maxTimestamp,
+        int? subaccount)
+        => BuildTickerTimestampAndSubaccountQuery(
+            pagination,
+            ticker,
+            tickers: null,
+            minTimestamp,
+            maxTimestamp,
+            subaccount);
+
+    private static string BuildTickerTimestampAndSubaccountQuery(
+        PaginationParameters pagination,
+        string? ticker,
+        IReadOnlyList<string>? tickers,
         DateTimeOffset? minTimestamp,
         DateTimeOffset? maxTimestamp,
         int? subaccount)
@@ -115,7 +139,7 @@ public sealed record HistoricalFillQuery : PaginationParameters
         }
 
         builder.AppendIfNotEmpty("cursor", pagination.Cursor);
-        builder.AppendIfNotEmpty("ticker", ticker);
+        AppendTickerFilter(builder, ticker, tickers);
         if (minTimestamp.HasValue)
         {
             builder.Append("min_ts", minTimestamp.Value.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture));
@@ -132,6 +156,37 @@ public sealed record HistoricalFillQuery : PaginationParameters
         }
 
         return builder.Build();
+    }
+
+    private static void AppendTickerFilter(QueryStringBuilder builder, string? ticker, IReadOnlyList<string>? tickers)
+    {
+        if (!string.IsNullOrEmpty(ticker) && tickers is not null)
+        {
+            throw new ArgumentException("Specify either Ticker or Tickers, not both.", nameof(tickers));
+        }
+
+        if (tickers is not null)
+        {
+            if (tickers.Count is 0 or > 100)
+            {
+                throw new ArgumentOutOfRangeException(nameof(tickers), "Between 1 and 100 market tickers must be supplied.");
+            }
+
+            if (tickers.Any(string.IsNullOrWhiteSpace))
+            {
+                throw new ArgumentException("Market tickers cannot contain empty values.", nameof(tickers));
+            }
+
+            if (tickers.Distinct(StringComparer.Ordinal).Count() != tickers.Count)
+            {
+                throw new ArgumentException("Market tickers cannot contain duplicate values.", nameof(tickers));
+            }
+
+            builder.Append("ticker", string.Join(',', tickers));
+            return;
+        }
+
+        builder.AppendIfNotEmpty("ticker", ticker);
     }
 }
 

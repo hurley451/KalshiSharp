@@ -277,6 +277,55 @@ public sealed class HistoricalClientTests : IDisposable
         orders.Orders.Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task HistoricalFills_SupportsUpToOneHundredCommaSeparatedTickerFilters()
+    {
+        var tickers = Enumerable.Range(1, 100).Select(index => $"KXTEST-{index}").ToArray();
+        _server.Given(Request.Create()
+                .WithPath("/trade-api/v2/historical/fills")
+                .WithParam("ticker", string.Join(',', tickers))
+                .UsingGet())
+            .RespondWith(JsonResponse("""{"fills":[],"cursor":""}"""));
+
+        var result = await _client.ListFillsAsync(new HistoricalFillQuery { Tickers = tickers });
+
+        result.Fills.Should().BeEmpty();
+        _server.LogEntries.Should().ContainSingle();
+    }
+
+    [Theory]
+    [InlineData("empty")]
+    [InlineData("blank")]
+    [InlineData("duplicate")]
+    [InlineData("over-limit")]
+    public void HistoricalFills_RejectsInvalidMultipleTickerFilters(string invalidFilter)
+    {
+        var tickers = invalidFilter switch
+        {
+            "empty" => Array.Empty<string>(),
+            "blank" => ["KXTEST-1", " "],
+            "duplicate" => ["KXTEST-1", "KXTEST-1"],
+            "over-limit" => Enumerable.Range(1, 101).Select(index => $"KXTEST-{index}").ToArray(),
+            _ => throw new ArgumentOutOfRangeException(nameof(invalidFilter))
+        };
+
+        var act = () => new HistoricalFillQuery { Tickers = tickers }.ToQueryString();
+
+        act.Should().Throw<ArgumentException>();
+    }
+
+    [Fact]
+    public void HistoricalFills_RejectsSingleAndMultipleTickerFiltersTogether()
+    {
+        var act = () => new HistoricalFillQuery
+        {
+            Ticker = "KXTEST-1",
+            Tickers = ["KXTEST-2"]
+        }.ToQueryString();
+
+        act.Should().Throw<ArgumentException>();
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(63)]
