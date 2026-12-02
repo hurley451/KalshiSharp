@@ -15,6 +15,7 @@ using KalshiSharp.Rest.Account;
 using KalshiSharp.Rest.ApiKeys;
 using KalshiSharp.Rest.Communications;
 using KalshiSharp.Rest.Multivariate;
+using KalshiSharp.Rest.WeatherPoint;
 
 namespace KalshiSharp.Rest;
 
@@ -34,6 +35,9 @@ public interface IKalshiClient : IDisposable
 
     /// <summary>Gets multivariate event collection endpoints when supported.</summary>
     IMultivariateClient? Multivariate => null;
+
+    /// <summary>Gets explicit on-demand weather point market operations when supported.</summary>
+    IWeatherPointClient? WeatherPointMarkets => null;
 
     /// <summary>
     /// Gets the exchange client for status and schedule endpoints.
