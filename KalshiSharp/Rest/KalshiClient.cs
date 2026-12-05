@@ -19,6 +19,7 @@ using KalshiSharp.Rest.Account;
 using KalshiSharp.Rest.ApiKeys;
 using KalshiSharp.Rest.Communications;
 using KalshiSharp.Rest.Multivariate;
+using KalshiSharp.Rest.WeatherPoint;
 using KalshiSharp.RateLimiting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -49,6 +50,7 @@ public sealed class KalshiClient : IKalshiClient
     private readonly IApiKeyClient? _apiKeys;
     private readonly ICommunicationsClient? _communications;
     private readonly IMultivariateClient? _multivariate;
+    private readonly IWeatherPointClient? _weatherPointMarkets;
 
     // Resources we own and must dispose (only set when using direct instantiation)
     private readonly HttpClient? _ownedHttpClient;
@@ -132,6 +134,7 @@ public sealed class KalshiClient : IKalshiClient
         _apiKeys = new ApiKeyClient(kalshiHttpClient);
         _communications = new CommunicationsClient(kalshiHttpClient);
         _multivariate = new MultivariateClient(kalshiHttpClient);
+        _weatherPointMarkets = new WeatherPointClient(kalshiHttpClient);
     }
 
     /// <summary>
@@ -161,6 +164,7 @@ public sealed class KalshiClient : IKalshiClient
         _apiKeys = new ApiKeyClient(httpClient);
         _communications = new CommunicationsClient(httpClient);
         _multivariate = new MultivariateClient(httpClient);
+        _weatherPointMarkets = new WeatherPointClient(httpClient);
     }
 
     /// <summary>
@@ -199,6 +203,7 @@ public sealed class KalshiClient : IKalshiClient
         _apiKeys = null;
         _communications = null;
         _multivariate = null;
+        _weatherPointMarkets = null;
     }
 
     /// <inheritdoc />
@@ -248,6 +253,16 @@ public sealed class KalshiClient : IKalshiClient
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             return _multivariate;
+        }
+    }
+
+    /// <inheritdoc />
+    public IWeatherPointClient? WeatherPointMarkets
+    {
+        get
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            return _weatherPointMarkets;
         }
     }
 
