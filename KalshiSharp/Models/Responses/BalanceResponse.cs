@@ -20,6 +20,9 @@ public sealed record BalanceResponse
     /// </summary>
     public required long PortfolioValue { get; init; }
 
+    /// <summary>Member's portfolio value as a fixed-point dollar string.</summary>
+    public string? PortfolioValueDollars { get; init; }
+
     /// <summary>
     /// Unix timestamp of the last update to the balance.
     /// </summary>

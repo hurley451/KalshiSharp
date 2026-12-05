@@ -81,6 +81,7 @@ public sealed class PortfolioClientTests : IDisposable
                     {
                         "balance": 100000,
                         "portfolio_value": 25000,
+                        "portfolio_value_dollars": "250.000125",
                         "updated_ts": 1704067200
                     }
                     """));
@@ -92,7 +93,24 @@ public sealed class PortfolioClientTests : IDisposable
         result.Should().NotBeNull();
         result.Balance.Should().Be(100000);
         result.PortfolioValue.Should().Be(25000);
+        result.PortfolioValueDollars.Should().Be("250.000125");
         result.UpdatedTs.Should().Be(1704067200);
+    }
+
+    [Fact]
+    public void PortfolioDollarFields_OmittedRemainNull()
+    {
+        var balance = JsonSerializer.Deserialize<BalanceResponse>(
+            """{"balance":100000,"portfolio_value":25000,"updated_ts":1704067200}""", KalshiJsonOptions.Default)!;
+        var restingOrderValue = JsonSerializer.Deserialize<TotalRestingOrderValueResponse>(
+            """{"total_resting_order_value":25000}""", KalshiJsonOptions.Default)!;
+        var settlement = JsonSerializer.Deserialize<SettlementResponse>(
+            """{"ticker":"MARKET"}""", KalshiJsonOptions.Default)!;
+
+        balance.PortfolioValueDollars.Should().BeNull();
+        restingOrderValue.TotalRestingOrderValueDollars.Should().BeNull();
+        settlement.RevenueDollars.Should().BeNull();
+        settlement.ValueDollars.Should().BeNull();
     }
 
     [Fact]
@@ -972,6 +990,7 @@ public sealed class PortfolioClientTests : IDisposable
                 .WithBody("""
                 {
                     "total_resting_order_value": 2147483648,
+                    "total_resting_order_value_dollars": "21474836.480125",
                     "resting_order_value_breakdown": [
                         { "exchange_index": 0, "balance": "0.5600" },
                         { "exchange_index": 2, "balance": "12.3400" }
@@ -982,6 +1001,7 @@ public sealed class PortfolioClientTests : IDisposable
         var result = await _portfolioClient.GetTotalRestingOrderValueAsync();
 
         result.TotalRestingOrderValue.Should().Be(2_147_483_648);
+        result.TotalRestingOrderValueDollars.Should().Be("21474836.480125");
         result.RestingOrderValueBreakdown.Should().HaveCount(2);
         result.RestingOrderValueBreakdown[0].ExchangeIndex.Should().Be(0);
         result.RestingOrderValueBreakdown[0].Balance.Should().Be("0.5600");
@@ -1138,7 +1158,7 @@ public sealed class PortfolioClientTests : IDisposable
         _server.Given(Request.Create().WithPath("/trade-api/v2/portfolio/settlements").WithParam("subaccount", "0").UsingGet())
             .RespondWith(Response.Create().WithStatusCode(200).WithHeader("Content-Type", "application/json").WithBody("""
             {"settlements":[
-              {"ticker":"YES","exchange_index":0,"event_ticker":"EVENT","market_result":"yes","yes_count_fp":"2.50","yes_total_cost_dollars":"0.108025","no_count_fp":"0.00","no_total_cost_dollars":"0.000000","fee_cost":"0.000125","revenue":250,"settled_time":"2026-10-12T12:00:00Z","value":100},
+              {"ticker":"YES","exchange_index":0,"event_ticker":"EVENT","market_result":"yes","yes_count_fp":"2.50","yes_total_cost_dollars":"0.108025","no_count_fp":"0.00","no_total_cost_dollars":"0.000000","fee_cost":"0.000125","revenue":250,"revenue_dollars":"2.500125","settled_time":"2026-10-12T12:00:00Z","value":100,"value_dollars":"1.000050"},
               {"ticker":"NO","exchange_index":0,"event_ticker":"EVENT","market_result":"no","yes_count_fp":"0.00","yes_total_cost_dollars":"0.000000","no_count_fp":"0.25","no_total_cost_dollars":"0.108025","revenue":25,"settled_time":"2026-10-12T12:00:00Z","fee_cost":"0.000001","value":null},
               {"ticker":"SCALAR","exchange_index":0,"event_ticker":"EVENT","market_result":"scalar","yes_count_fp":"1.25","yes_total_cost_dollars":"0.540125","no_count_fp":"0.50","no_total_cost_dollars":"0.123456","revenue":62,"settled_time":"2026-10-12T12:00:00Z","fee_cost":"0.000001","value":50}
             ],"cursor":"next-page"}
@@ -1153,6 +1173,10 @@ public sealed class PortfolioClientTests : IDisposable
         response.Settlements[2].FeeCost.Should().Be("0.000001");
         response.Settlements[2].Value.Should().Be(50);
         response.Settlements[1].Value.Should().BeNull();
+        response.Settlements[0].RevenueDollars.Should().Be("2.500125");
+        response.Settlements[0].ValueDollars.Should().Be("1.000050");
+        response.Settlements[1].RevenueDollars.Should().BeNull();
+        response.Settlements[1].ValueDollars.Should().BeNull();
         response.Cursor.Should().Be("next-page");
     }
 

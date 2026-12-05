@@ -59,6 +59,9 @@ public sealed record SettlementResponse
     /// <summary>Settlement revenue, in cents.</summary>
     public long? Revenue { get; init; }
 
+    /// <summary>Settlement revenue as a fixed-point dollar string.</summary>
+    public string? RevenueDollars { get; init; }
+
     /// <summary>Settlement timestamp.</summary>
     public DateTimeOffset? SettledTime { get; init; }
 
@@ -67,4 +70,7 @@ public sealed record SettlementResponse
 
     /// <summary>Payout per single YES contract, in cents. This is not the total settlement revenue.</summary>
     public long? Value { get; init; }
+
+    /// <summary>Payout per single YES contract as a fixed-point dollar string. This is not the total settlement revenue.</summary>
+    public string? ValueDollars { get; init; }
 }
