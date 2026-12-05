@@ -9,6 +9,10 @@ public sealed record TotalRestingOrderValueResponse
     [JsonPropertyName("total_resting_order_value")]
     public required long TotalRestingOrderValue { get; init; }
 
+    /// <summary>Total resting order value as a fixed-point dollar string.</summary>
+    [JsonPropertyName("total_resting_order_value_dollars")]
+    public string? TotalRestingOrderValueDollars { get; init; }
+
     /// <summary>Per-exchange-index resting order value breakdowns.</summary>
     [JsonPropertyName("resting_order_value_breakdown")]
     public IReadOnlyList<RestingOrderValueBreakdown> RestingOrderValueBreakdown { get; init; } = [];
