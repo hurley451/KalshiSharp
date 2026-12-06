@@ -16,6 +16,13 @@ public interface IIncentiveClient
         IncentiveProgramQuery? query = null,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Gets the public recurring incentive schedules that have not ended.</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The current incentive schedules.</returns>
+    Task<IncentiveSchedulesResponse> GetIncentiveSchedulesAsync(
+        CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("This incentive client does not support incentive schedule reads.");
+
     /// <summary>Gets the public Designated Liquidity Provider program listing.</summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Programs currently taking bids and programs with selected DLPs.</returns>
