@@ -6,6 +6,7 @@ using KalshiSharp.Errors;
 using KalshiSharp.Http;
 using KalshiSharp.Models.Enums;
 using KalshiSharp.Models.Requests;
+using KalshiSharp.Models.Responses;
 using KalshiSharp.Rest.Incentives;
 using KalshiSharp.Tests.Auth;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -289,5 +290,92 @@ public sealed class IncentiveClientTests : IDisposable
 
         await action.Should().ThrowAsync<KalshiException>()
             .WithMessage("Failed to deserialize response:*");
+    }
+
+    [Fact]
+    public async Task GetDlpProgramsAsync_DeserializesPublicBiddingAndSelectedPrograms()
+    {
+        _server.Given(Request.Create()
+                .WithPath("/trade-api/v2/dlp_programs")
+                .UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "application/json")
+                .WithBody("""
+                {
+                    "bidding_periods": [
+                        {
+                            "id": "bid-1",
+                            "category": "Politics",
+                            "title": "Election liquidity",
+                            "series_tickers": ["KXEL"],
+                            "period_start": "2026-12-01T00:00:00Z",
+                            "period_end": "2026-12-31T00:00:00Z",
+                            "target_dlps": 3,
+                            "closes_ts": "2026-12-10T17:00:00Z"
+                        }
+                    ],
+                    "incentivized_series": [
+                        {
+                            "id": "selected-1",
+                            "category": "Economics",
+                            "title": "Inflation liquidity",
+                            "series_tickers": ["KXCPI", "KXPCE"],
+                            "period_start": "2026-12-01T00:00:00Z",
+                            "period_end": "2026-12-31T00:00:00Z",
+                            "selected_dlps": 2
+                        }
+                    ]
+                }
+                """));
+
+        var result = await _client.GetDlpProgramsAsync();
+
+        var bidding = result.BiddingPeriods.Should().ContainSingle().Which;
+        bidding.Id.Should().Be("bid-1");
+        bidding.SeriesTickers.Should().ContainSingle().Which.Should().Be("KXEL");
+        bidding.TargetDlps.Should().Be(3);
+        bidding.ClosesTs.Should().Be(DateTimeOffset.Parse("2026-12-10T17:00:00Z", CultureInfo.InvariantCulture));
+
+        var selected = result.IncentivizedSeries.Should().ContainSingle().Which;
+        selected.Id.Should().Be("selected-1");
+        selected.SeriesTickers.Should().Equal("KXCPI", "KXPCE");
+        selected.SelectedDlps.Should().Be(2);
+        selected.PeriodEnd.Should().Be(DateTimeOffset.Parse("2026-12-31T00:00:00Z", CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
+    public async Task GetDlpProgramsAsync_MissingRequiredCollectionRemainsInvalid()
+    {
+        _server.Given(Request.Create()
+                .WithPath("/trade-api/v2/dlp_programs")
+                .UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "application/json")
+                .WithBody("""{"bidding_periods":[]}"""));
+
+        var action = () => _client.GetDlpProgramsAsync();
+
+        await action.Should().ThrowAsync<KalshiException>()
+            .WithMessage("Failed to deserialize response:*");
+    }
+
+    [Fact]
+    public async Task LegacyIncentiveClient_DefaultsNewDlpCapability()
+    {
+        IIncentiveClient client = new LegacyIncentiveClient();
+
+        var action = () => client.GetDlpProgramsAsync();
+
+        await action.Should().ThrowAsync<NotSupportedException>();
+    }
+
+    private sealed class LegacyIncentiveClient : IIncentiveClient
+    {
+        public Task<IncentiveProgramsResponse> ListIncentiveProgramsAsync(
+            IncentiveProgramQuery? query = null,
+            CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 }

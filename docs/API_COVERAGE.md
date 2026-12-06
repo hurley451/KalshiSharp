@@ -20,7 +20,7 @@ where optional clients are introduced.
 | Order groups | List, get, create, update limit, trigger, reset, and delete |
 | Portfolio | Balance, positions, fills, settlements, credit history, subaccount transfers, intra-account transfers, target allocation, and resting order value |
 | Historical data | Cutoff, markets, candlesticks, trades, fills, orders, and positions |
-| Incentive programs | Liquidity, margin maker-volume, and margin taker-volume program shapes |
+| Incentive programs | Liquidity, margin maker-volume, and margin taker-volume program shapes; public DLP program listing |
 | Live data | Generic, legacy, batch, event, game-stat, weather index, and weather calibration endpoints |
 | API keys | List, create, generate, and delete API keys, including listed key algorithm metadata |
 | Communications | Communications identity, block-trade proposals, RFQ list/create/read/delete, quote list/create/read/delete/accept/confirm |

@@ -15,4 +15,11 @@ public interface IIncentiveClient
     Task<IncentiveProgramsResponse> ListIncentiveProgramsAsync(
         IncentiveProgramQuery? query = null,
         CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the public Designated Liquidity Provider program listing.</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Programs currently taking bids and programs with selected DLPs.</returns>
+    Task<DlpProgramsResponse> GetDlpProgramsAsync(
+        CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("This incentive client does not support DLP program reads.");
 }

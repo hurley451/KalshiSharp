@@ -18,4 +18,13 @@ internal sealed class IncentiveClient(IKalshiHttpClient httpClient) : IIncentive
             Method = HttpMethod.Get,
             Path = $"{BasePath}{query?.ToQueryString()}"
         }, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<DlpProgramsResponse> GetDlpProgramsAsync(
+        CancellationToken cancellationToken = default) =>
+        _httpClient.SendAsync<DlpProgramsResponse>(new KalshiRequest
+        {
+            Method = HttpMethod.Get,
+            Path = "/trade-api/v2/dlp_programs"
+        }, cancellationToken);
 }
