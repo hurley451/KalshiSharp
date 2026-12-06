@@ -362,11 +362,85 @@ public sealed class IncentiveClientTests : IDisposable
     }
 
     [Fact]
+    public async Task GetIncentiveSchedulesAsync_DeserializesCurrentPublicSchedule()
+    {
+        _server.Given(Request.Create()
+                .WithPath("/trade-api/v2/incentive_schedules")
+                .UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "application/json")
+                .WithBody("""
+                {
+                    "schedules": [
+                        {
+                            "series_ticker": "KXCPI",
+                            "series_title": "Inflation",
+                            "series_category": "Economics",
+                            "event_ticker": "KXCPI-26DEC",
+                            "event_title": "December CPI",
+                            "incentive_type": "liquidity",
+                            "source": "Kalshi",
+                            "reward": 250000,
+                            "window_days": 7,
+                            "description": "Weekly liquidity incentive",
+                            "all_markets": true,
+                            "posted_ts": "2026-12-01T00:00:00Z",
+                            "updated_ts": "2026-12-02T00:00:00Z",
+                            "discount_factor_bps": 5000,
+                            "target_size_fp": "100.00",
+                            "ends": "2026-12-31T00:00:00Z"
+                        }
+                    ]
+                }
+                """));
+
+        var result = await _client.GetIncentiveSchedulesAsync();
+
+        var schedule = result.Schedules.Should().ContainSingle().Which;
+        schedule.SeriesTicker.Should().Be("KXCPI");
+        schedule.EventTicker.Should().Be("KXCPI-26DEC");
+        schedule.IncentiveType.Should().Be("liquidity");
+        schedule.Reward.Should().Be(250000);
+        schedule.AllMarkets.Should().BeTrue();
+        schedule.DiscountFactorBps.Should().Be(5000);
+        schedule.TargetSizeFp.Should().Be("100.00");
+        schedule.Ends.Should().Be(DateTimeOffset.Parse("2026-12-31T00:00:00Z", CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
+    public async Task GetIncentiveSchedulesAsync_MissingRequiredCollectionRemainsInvalid()
+    {
+        _server.Given(Request.Create()
+                .WithPath("/trade-api/v2/incentive_schedules")
+                .UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "application/json")
+                .WithBody("""{}"""));
+
+        var action = () => _client.GetIncentiveSchedulesAsync();
+
+        await action.Should().ThrowAsync<KalshiException>()
+            .WithMessage("Failed to deserialize response:*");
+    }
+
+    [Fact]
     public async Task LegacyIncentiveClient_DefaultsNewDlpCapability()
     {
         IIncentiveClient client = new LegacyIncentiveClient();
 
         var action = () => client.GetDlpProgramsAsync();
+
+        await action.Should().ThrowAsync<NotSupportedException>();
+    }
+
+    [Fact]
+    public async Task LegacyIncentiveClient_DefaultsNewScheduleCapability()
+    {
+        IIncentiveClient client = new LegacyIncentiveClient();
+
+        var action = () => client.GetIncentiveSchedulesAsync();
 
         await action.Should().ThrowAsync<NotSupportedException>();
     }
