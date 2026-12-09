@@ -291,6 +291,7 @@ public sealed class CommunicationsClientTests
             NoBid = "0.4400",
             RestRemainder = true,
             PostOnly = true,
+            AllowedLegMisses = 1,
             Subaccount = 63
         };
 
@@ -299,7 +300,37 @@ public sealed class CommunicationsClientTests
         httpClient.LastRequest!.Method.Should().Be(HttpMethod.Post);
         httpClient.LastRequest.Path.Should().Be("/trade-api/v2/communications/quotes");
         httpClient.LastRequest.Content.Should().BeSameAs(request);
+        using var body = JsonDocument.Parse(JsonSerializer.Serialize(request, KalshiJsonOptions.Default));
+        body.RootElement.GetProperty("allowed_leg_misses").GetInt32().Should().Be(1);
         result.Id.Should().Be("quote-1");
+    }
+
+    [Fact]
+    public void RfqResponse_DeserializesOptionalAllowedLegMisses()
+    {
+        const string json = """
+        {"id":"rfq-1","creator_id":"creator","market_ticker":"MARKET-ABC","contracts_fp":"10.00","status":"open","created_ts":"2026-12-09T12:00:00Z","allowed_leg_misses":1}
+        """;
+
+        var response = JsonSerializer.Deserialize<RfqResponse>(json, KalshiJsonOptions.Default);
+
+        response!.AllowedLegMisses.Should().Be(1);
+    }
+
+    [Fact]
+    public void CreateQuoteRequest_OmitsAllowedLegMissesWhenNotRequired()
+    {
+        var request = new CreateQuoteRequest
+        {
+            RfqId = "rfq-1",
+            YesBid = "0.5600",
+            NoBid = "0.4400",
+            RestRemainder = true
+        };
+
+        using var body = JsonDocument.Parse(JsonSerializer.Serialize(request, KalshiJsonOptions.Default));
+
+        body.RootElement.TryGetProperty("allowed_leg_misses", out _).Should().BeFalse();
     }
 
     [Fact]

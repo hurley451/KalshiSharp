@@ -249,6 +249,9 @@ public sealed record CreateQuoteRequest
     /// <summary>Whether to cancel instead of crossing if the quote would take liquidity.</summary>
     public bool? PostOnly { get; init; }
 
+    /// <summary>Number of allowed missed legs for a multivariate RFQ quote, when required by the RFQ.</summary>
+    public int? AllowedLegMisses { get; init; }
+
     /// <summary>Subaccount for the quote, including zero for the primary account.</summary>
     public int? Subaccount { get; init; }
 }
