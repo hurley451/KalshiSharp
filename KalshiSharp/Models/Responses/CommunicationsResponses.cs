@@ -152,6 +152,9 @@ public sealed record RfqResponse
     /// <summary>Selected multivariate legs.</summary>
     public IReadOnlyList<RfqSelectedLeg> MveSelectedLegs { get; init; } = [];
 
+    /// <summary>Number of selected legs that may miss for a multivariate RFQ, when applicable.</summary>
+    public int? AllowedLegMisses { get; init; }
+
     /// <summary>Whether to rest the remainder of the RFQ after execution.</summary>
     public bool? RestRemainder { get; init; }
 
