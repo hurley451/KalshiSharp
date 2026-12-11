@@ -6,6 +6,16 @@ namespace KalshiSharp.Rest.OrderGroups;
 /// <summary>Client for Kalshi order-group operations.</summary>
 public interface IOrderGroupClient
 {
+    /// <summary>Lists non-default order-group market multipliers.</summary>
+    Task<OrderGroupMultipliersResponse> ListOrderGroupMultipliersAsync(
+        int? subaccount = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Sets a market multiplier for order-group limits.</summary>
+    Task UpdateOrderGroupMultiplierAsync(
+        UpdateOrderGroupMultiplierRequest request,
+        CancellationToken cancellationToken = default);
+
     /// <summary>Lists order groups with optional pagination and subaccount filtering.</summary>
     Task<OrderGroupsResponse> ListOrderGroupsAsync(
         OrderGroupQuery? query = null,

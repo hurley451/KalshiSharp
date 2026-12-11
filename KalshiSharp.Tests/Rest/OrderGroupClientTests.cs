@@ -7,6 +7,7 @@ using KalshiSharp.Rest.OrderGroups;
 using KalshiSharp.Tests.Auth;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using System.Globalization;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 using WireMock.Server;
@@ -54,6 +55,80 @@ public sealed class OrderGroupClientTests : IDisposable
     {
         _server.Dispose();
         (_signer as IDisposable)?.Dispose();
+    }
+
+    [Fact]
+    public async Task ListOrderGroupMultipliersAsync_DeserializesDocumentedEnvelope()
+    {
+        _server.Given(Request.Create()
+                .WithPath("/trade-api/v2/portfolio/order_group_multipliers")
+                .WithParam("subaccount", "2")
+                .UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "application/json")
+                .WithBody("""
+                    {
+                      "order_group_multipliers": [
+                        {
+                          "market_ticker": "MARKET-1",
+                          "subaccount_number": 2,
+                          "multiplier": 5000,
+                          "exchange_index": 1,
+                          "last_updated_ts": "2026-12-10T12:34:56Z"
+                        }
+                      ]
+                    }
+                    """));
+
+        var result = await _client.ListOrderGroupMultipliersAsync(subaccount: 2);
+
+        result.OrderGroupMultipliers.Should().ContainSingle().Which.Should().BeEquivalentTo(new
+        {
+            MarketTicker = "MARKET-1",
+            SubaccountNumber = 2,
+            Multiplier = 5000,
+            ExchangeIndex = 1
+        });
+        result.OrderGroupMultipliers[0].LastUpdatedTs.Should().Be(DateTimeOffset.Parse("2026-12-10T12:34:56Z", CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
+    public async Task UpdateOrderGroupMultiplierAsync_SendsDocumentedBodyAndSubaccountQuery()
+    {
+        _server.Given(Request.Create()
+                .WithPath("/trade-api/v2/portfolio/order_group_multipliers")
+                .WithParam("subaccount", "2")
+                .UsingPut()
+                .WithBody(body =>
+                    body!.Contains("\"market_ticker\":\"MARKET-1\"", StringComparison.Ordinal) &&
+                    body.Contains("\"multiplier\":5000", StringComparison.Ordinal) &&
+                    !body.Contains("subaccount", StringComparison.Ordinal)))
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "application/json")
+                .WithBody("{}"));
+
+        await _client.UpdateOrderGroupMultiplierAsync(new UpdateOrderGroupMultiplierRequest
+        {
+            MarketTicker = "MARKET-1",
+            Multiplier = 5000,
+            Subaccount = 2
+        });
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(10_001)]
+    public async Task UpdateOrderGroupMultiplierAsync_RejectsOutOfRangeMultiplier(int multiplier)
+    {
+        var action = () => _client.UpdateOrderGroupMultiplierAsync(new UpdateOrderGroupMultiplierRequest
+        {
+            MarketTicker = "MARKET-1",
+            Multiplier = multiplier
+        });
+
+        await action.Should().ThrowAsync<ArgumentOutOfRangeException>();
     }
 
     [Fact]

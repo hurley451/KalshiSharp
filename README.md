@@ -381,6 +381,14 @@ await orderGroups.TriggerOrderGroupAsync(group.OrderGroupId!, new TriggerOrderGr
     ExchangeIndex = 1,
     Subaccount = 0
 });
+
+// Count each fill in one market as five contracts toward every group limit.
+await orderGroups.UpdateOrderGroupMultiplierAsync(new UpdateOrderGroupMultiplierRequest
+{
+    MarketTicker = "TICKER-ABC",
+    Multiplier = 5,
+    Subaccount = 0
+});
 ```
 
 ### Portfolio Information

@@ -80,3 +80,29 @@ public sealed record OrderGroupResponse
     /// <summary>Last update timestamp in Unix milliseconds.</summary>
     public long? UpdatedTsMs { get; init; }
 }
+
+/// <summary>Response for listing non-default order-group market multipliers.</summary>
+public sealed record OrderGroupMultipliersResponse
+{
+    /// <summary>Market multiplier assignments returned by the API.</summary>
+    public IReadOnlyList<OrderGroupMultiplierResponse> OrderGroupMultipliers { get; init; } = [];
+}
+
+/// <summary>Order-group multiplier assignment for one market and subaccount.</summary>
+public sealed record OrderGroupMultiplierResponse
+{
+    /// <summary>Market the assignment applies to.</summary>
+    public required string MarketTicker { get; init; }
+
+    /// <summary>Subaccount owning the assignment.</summary>
+    public int SubaccountNumber { get; init; }
+
+    /// <summary>Contracts counted per fill for this market.</summary>
+    public int Multiplier { get; init; }
+
+    /// <summary>Exchange shard for the assignment.</summary>
+    public int ExchangeIndex { get; init; }
+
+    /// <summary>Timestamp when the assignment was last updated.</summary>
+    public required DateTimeOffset LastUpdatedTs { get; init; }
+}
