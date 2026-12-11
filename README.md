@@ -270,6 +270,7 @@ var collections = await multivariate.ListEventCollectionsAsync(new MultivariateE
 foreach (var collection in collections.Items)
 {
     Console.WriteLine($"{collection.CollectionTicker}: {collection.PriceLevelStructure}");
+    Console.WriteLine($"  Allowed leg misses: {collection.AllowedLegMisses?.ToString() ?? \"unavailable\"}");
     foreach (var range in collection.PriceRanges)
     {
         Console.WriteLine($"  ${range.Start} - ${range.End}: step ${range.Step}");
