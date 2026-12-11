@@ -64,6 +64,9 @@ public sealed record MultivariateEventCollectionResponse
     /// <summary>Maximum number of selected markets accepted by lookup/create.</summary>
     public int? SizeMax { get; init; }
 
+    /// <summary>Selected legs that may lose while a combo from this collection still pays YES.</summary>
+    public int? AllowedLegMisses { get; init; }
+
     /// <summary>Functional description for how selected markets affect the output.</summary>
     public string? FunctionalDescription { get; init; }
 

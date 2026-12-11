@@ -44,6 +44,7 @@ public sealed class MultivariateClientTests
                       "is_all_yes": true,
                       "size_min": 2,
                       "size_max": 4,
+                      "allowed_leg_misses": 1,
                       "functional_description": "selected markets form the output",
                       "price_level_structure": "center_half_edge_quint_cent",
                       "price_ranges": [
@@ -78,6 +79,23 @@ public sealed class MultivariateClientTests
         collection.AssociatedEvents.Should().ContainSingle().Which.ActiveQuoters.Should().ContainSingle("comm-1");
         collection.PriceLevelStructure.Should().Be("center_half_edge_quint_cent");
         collection.PriceRanges.Should().ContainSingle().Which.Step.Should().Be("0.0020");
+        collection.AllowedLegMisses.Should().Be(1);
+    }
+
+    [Fact]
+    public void SingleEventCollectionResponse_PreservesOmittedAllowedLegMisses()
+    {
+        var response = JsonSerializer.Deserialize<SingleMultivariateEventCollectionResponse>(
+            """
+            {
+              "multivariate_contract": {
+                "collection_ticker": "KXCOMBO"
+              }
+            }
+            """,
+            KalshiJsonOptions.Default);
+
+        response!.MultivariateContract!.AllowedLegMisses.Should().BeNull();
     }
 
     [Fact]
