@@ -34,7 +34,7 @@ public sealed class WebSocketMessageConverter : JsonConverter<WebSocketMessage>
             "error" => ResolveErrorType(root),
             "ok" => typeof(OKMessage),
             "ticker" => typeof(TickerUpdate),
-            "market_lifecycle_v2" => typeof(MarketLifecycleUpdate),
+            "market_lifecycle_v2" => ResolveMarketLifecycleType(root),
             "multivariate_market_lifecycle" => typeof(MultivariateMarketLifecycleUpdate),
             "event_lifecycle" => typeof(EventLifecycleUpdate),
             "event_fee_update" => typeof(EventFeeUpdate),
@@ -63,4 +63,12 @@ public sealed class WebSocketMessageConverter : JsonConverter<WebSocketMessage>
         root.TryGetProperty("msg", out var message) && message.ValueKind == JsonValueKind.Object
             ? typeof(ErrorMessageV2)
             : typeof(ErrorMessage);
+
+    private static Type ResolveMarketLifecycleType(JsonElement root) =>
+        root.TryGetProperty("msg", out var message) &&
+        message.ValueKind == JsonValueKind.Object &&
+        message.TryGetProperty("event_type", out var eventType) &&
+        eventType.GetString() == "event_finalized"
+            ? typeof(EventFinalizedUpdate)
+            : typeof(MarketLifecycleUpdate);
 }
