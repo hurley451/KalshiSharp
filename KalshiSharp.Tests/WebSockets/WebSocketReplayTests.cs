@@ -392,6 +392,19 @@ public sealed class WebSocketReplayTests : IAsyncDisposable
     }
 
     [Fact]
+    public void MarketLifecycleEventFinalized_Deserializes()
+    {
+        const string json = """{"type":"market_lifecycle_v2","sid":3,"msg":{"event_type":"event_finalized","event_ticker":"EVENT-1","finalized_ts":1796947200}}""";
+
+        var result = JsonSerializer.Deserialize<WebSocketMessage>(json, KalshiJsonOptions.Default);
+
+        var finalized = result.Should().BeOfType<EventFinalizedUpdate>().Subject;
+        finalized.Sid.Should().Be(3);
+        finalized.Message.EventTicker.Should().Be("EVENT-1");
+        finalized.Message.FinalizedTs.Should().Be(1796947200);
+    }
+
+    [Fact]
     public void OrderGroupUpdate_DeserializesCurrentSchema()
     {
         const string json = """

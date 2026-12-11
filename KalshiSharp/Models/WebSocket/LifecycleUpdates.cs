@@ -11,6 +11,23 @@ public sealed record MarketLifecycleUpdate : WebSocketMessage<MarketLifecycleMes
     public override string Type => "market_lifecycle_v2";
 }
 
+/// <summary>Notification that every market in an event has settled.</summary>
+public sealed record EventFinalizedUpdate : WebSocketMessage<EventFinalizedUpdate.MessageBody>
+{
+    /// <inheritdoc />
+    public override string Type => "market_lifecycle_v2";
+
+    /// <summary>Event-finalization payload.</summary>
+    public sealed record MessageBody
+    {
+        /// <summary>Event whose final market has settled.</summary>
+        public required string EventTicker { get; init; }
+
+        /// <summary>Finalization timestamp in Unix seconds.</summary>
+        public long FinalizedTs { get; init; }
+    }
+}
+
 /// <summary>Lifecycle update for a multivariate market.</summary>
 public sealed record MultivariateMarketLifecycleUpdate : WebSocketMessage<MarketLifecycleMessage>
 {
