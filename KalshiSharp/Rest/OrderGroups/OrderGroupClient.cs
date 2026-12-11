@@ -8,6 +8,47 @@ namespace KalshiSharp.Rest.OrderGroups;
 internal sealed class OrderGroupClient(IKalshiHttpClient httpClient) : IOrderGroupClient
 {
     private const string BasePath = "/trade-api/v2/portfolio/order_groups";
+    private const string MultipliersPath = "/trade-api/v2/portfolio/order_group_multipliers";
+
+    public Task<OrderGroupMultipliersResponse> ListOrderGroupMultipliersAsync(
+        int? subaccount = null,
+        CancellationToken cancellationToken = default)
+    {
+        SettlementQuery.ValidateSubaccount(subaccount);
+
+        var builder = new QueryStringBuilder();
+        builder.AppendIfNotNull("subaccount", subaccount);
+
+        var request = new KalshiRequest
+        {
+            Method = HttpMethod.Get,
+            Path = $"{MultipliersPath}{builder.Build()}"
+        };
+        return httpClient.SendAsync<OrderGroupMultipliersResponse>(request, cancellationToken);
+    }
+
+    public Task UpdateOrderGroupMultiplierAsync(
+        UpdateOrderGroupMultiplierRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ValidateMultiplierRequest(request);
+
+        var builder = new QueryStringBuilder();
+        builder.AppendIfNotNull("subaccount", request.Subaccount);
+
+        var httpRequest = new KalshiRequest
+        {
+            Method = HttpMethod.Put,
+            Path = $"{MultipliersPath}{builder.Build()}",
+            Content = new UpdateOrderGroupMultiplierBody
+            {
+                MarketTicker = request.MarketTicker,
+                Multiplier = request.Multiplier
+            }
+        };
+        return httpClient.SendAsync(httpRequest, cancellationToken);
+    }
 
     public Task<OrderGroupsResponse> ListOrderGroupsAsync(
         OrderGroupQuery? query = null,
@@ -174,10 +215,32 @@ internal sealed class OrderGroupClient(IKalshiHttpClient httpClient) : IOrderGro
         }
     }
 
+    private static void ValidateMultiplierRequest(UpdateOrderGroupMultiplierRequest request)
+    {
+        SettlementQuery.ValidateSubaccount(request.Subaccount);
+
+        if (string.IsNullOrWhiteSpace(request.MarketTicker))
+        {
+            throw new ArgumentException("Market ticker must not be empty.", nameof(request));
+        }
+
+        if (request.Multiplier is < 0 or > 10_000)
+        {
+            throw new ArgumentOutOfRangeException(nameof(request), "Multiplier must be between 0 and 10,000.");
+        }
+    }
+
     private sealed record UpdateOrderGroupLimitRequest
     {
         public long? ContractsLimit { get; init; }
 
         public string? ContractsLimitFp { get; init; }
+    }
+
+    private sealed record UpdateOrderGroupMultiplierBody
+    {
+        public required string MarketTicker { get; init; }
+
+        public int Multiplier { get; init; }
     }
 }

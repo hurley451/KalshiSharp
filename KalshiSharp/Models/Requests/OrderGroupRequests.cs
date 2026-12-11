@@ -53,3 +53,16 @@ public sealed record ResetOrderGroupRequest : OrderGroupActionRequest;
 
 /// <summary>Request for deleting an order group.</summary>
 public sealed record DeleteOrderGroupRequest : OrderGroupActionRequest;
+
+/// <summary>Sets the number of contracts a market fill contributes to order-group limits.</summary>
+public sealed record UpdateOrderGroupMultiplierRequest
+{
+    /// <summary>Market the multiplier applies to.</summary>
+    public required string MarketTicker { get; init; }
+
+    /// <summary>Contracts counted per fill, from zero through 10,000.</summary>
+    public int Multiplier { get; init; }
+
+    /// <summary>Optional subaccount, including zero for the primary account.</summary>
+    public int? Subaccount { get; init; }
+}
