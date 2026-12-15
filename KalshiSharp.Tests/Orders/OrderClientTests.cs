@@ -703,7 +703,7 @@ public sealed class OrderClientTests : IDisposable
                 .WithBody(body => body is not null
                     && body.Contains("\"ticker\":\"MARKET-ABC\"")
                     && body.Contains("\"side\":\"bid\"")
-                    && body.Contains("\"price\":\"0.5700\"")
+                    && !body.Contains("\"price\"")
                     && body.Contains("\"count\":\"12.00\"")
                     && body.Contains($"\"expiration_time\":{expirationTime.ToString(CultureInfo.InvariantCulture)}")
                     && body.Contains("\"exchange_index\":1"))
@@ -723,7 +723,6 @@ public sealed class OrderClientTests : IDisposable
         {
             Ticker = "MARKET-ABC",
             Side = OrderBookSide.Bid,
-            Price = "0.5700",
             Count = "12.00",
             ExpirationTime = expirationTime,
             ExchangeIndex = 1
@@ -732,6 +731,36 @@ public sealed class OrderClientTests : IDisposable
         result.OrderId.Should().Be("order-v2");
         result.RemainingCount.Should().Be("12.00");
         result.TsMs.Should().Be(1755600003123);
+    }
+
+    [Fact]
+    public async Task AmendOrderV2Async_WithPrice_SerializesPrice()
+    {
+        _server.Given(Request.Create()
+                .WithPath("/trade-api/v2/portfolio/events/orders/order-v2-price/amend")
+                .WithBody(body => body is not null
+                    && body.Contains("\"price\":\"0.5700\""))
+                .UsingPost())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "application/json")
+                .WithBody("""
+                {
+                    "order_id": "order-v2-price",
+                    "remaining_count": "12.00",
+                    "ts_ms": 1755600003123
+                }
+                """));
+
+        var result = await _clientV2.AmendOrderAsync("order-v2-price", new AmendOrderRequestV2
+        {
+            Ticker = "MARKET-ABC",
+            Side = OrderBookSide.Bid,
+            Price = "0.5700",
+            Count = "12.00"
+        });
+
+        result.OrderId.Should().Be("order-v2-price");
     }
 
     [Fact]

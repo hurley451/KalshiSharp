@@ -18,9 +18,10 @@ public sealed record AmendOrderRequestV2
     public required OrderBookSide Side { get; init; }
 
     /// <summary>
-    /// Updated price for the order in fixed-point dollars (e.g. "0.5600").
+    /// New price for the order in fixed-point dollars (e.g. "0.5600").
+    /// Omit to preserve the resting price.
     /// </summary>
-    public required string Price { get; init; }
+    public string? Price { get; init; }
 
     /// <summary>
     /// Updated total/max fillable count for the order.
