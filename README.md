@@ -349,7 +349,6 @@ var amended = await ordersV2.AmendOrderAsync(order.OrderId, new AmendOrderReques
 {
     Ticker = request.Ticker,
     Side = request.Side,
-    Price = request.Price,
     Count = order.RemainingCount,
     ExpirationTime = DateTimeOffset.UtcNow.AddDays(1).ToUnixTimeSeconds(),
     ExchangeIndex = request.ExchangeIndex
