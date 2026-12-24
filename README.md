@@ -337,21 +337,23 @@ var ordersV2 = client.OrdersV2
 var order = await ordersV2.CreateOrderAsync(request);
 Console.WriteLine($"Order ID: {order.OrderId}, remaining: {order.RemainingCount}");
 
+// Preserve queue priority while changing only the expiration. This assumes the
+// order's price and total count have not been amended since creation.
+var amended = await ordersV2.AmendOrderAsync(order.OrderId, new AmendOrderRequestV2
+{
+    Ticker = request.Ticker,
+    Side = request.Side,
+    Price = request.Price,
+    Count = request.Count,
+    ExpirationTime = DateTimeOffset.UtcNow.AddDays(1).ToUnixTimeSeconds(),
+    ExchangeIndex = request.ExchangeIndex
+});
+
 // Cancel the order
 var cancelled = await ordersV2.CancelOrderAsync(order.OrderId, new CancelOrderQueryV2
 {
     ExchangeIndex = -1,
     MarketTicker = request.Ticker
-});
-
-// Preserve queue priority while changing only the expiration.
-var amended = await ordersV2.AmendOrderAsync(order.OrderId, new AmendOrderRequestV2
-{
-    Ticker = request.Ticker,
-    Side = request.Side,
-    Count = order.RemainingCount,
-    ExpirationTime = DateTimeOffset.UtcNow.AddDays(1).ToUnixTimeSeconds(),
-    ExchangeIndex = request.ExchangeIndex
 });
 
 // Explicitly cancel up to 10,000 resting event orders across every shard and subaccount.
