@@ -326,6 +326,19 @@ public sealed class WebSocketReplayTests : IAsyncDisposable
         result!.SendingTimestampUtc.Should().Be(DateTimeOffset.FromUnixTimeMilliseconds(1669149841234));
     }
 
+    [Theory]
+    [InlineData(",\"allowed_leg_misses\":0", 0)]
+    [InlineData(",\"allowed_leg_misses\":2", 2)]
+    [InlineData("", null)]
+    public void RfqCreatedMessage_PreservesAllowedLegMisses(string field, int? expected)
+    {
+        var json = "{\"type\":\"rfq_created\",\"msg\":{\"id\":\"rfq-1\",\"creator_id\":\"creator\",\"market_ticker\":\"MARKET\"" + field + "}}";
+        var update = JsonSerializer.Deserialize<WebSocketMessage>(json, KalshiJsonOptions.Default)
+            .Should().BeOfType<RfqCreatedUpdate>().Subject;
+
+        update.Message.AllowedLegMisses.Should().Be(expected);
+    }
+
     [Fact]
     public void QuoteAcceptedMessage_DeserializesDocumentedPayloadFields()
     {
