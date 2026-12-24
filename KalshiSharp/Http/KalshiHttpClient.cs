@@ -22,6 +22,7 @@ public sealed partial class KalshiHttpClient : IKalshiHttpClient
     private readonly ILogger<KalshiHttpClient> _logger;
     private readonly KalshiClientMetrics? _metrics;
     private readonly JsonSerializerOptions _jsonOptions;
+    private readonly Uri _readBaseUri;
 
     /// <summary>
     /// Header name for request ID correlation.
@@ -61,6 +62,7 @@ public sealed partial class KalshiHttpClient : IKalshiHttpClient
         _jsonOptions = KalshiJsonOptions.Default;
 
         var effectiveUri = options.Value.GetEffectiveBaseUri();
+        _readBaseUri = options.Value.GetEffectiveReadBaseUri();
         _httpClient.BaseAddress = effectiveUri;
         _httpClient.Timeout = options.Value.Timeout;
         _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
@@ -187,7 +189,8 @@ public sealed partial class KalshiHttpClient : IKalshiHttpClient
 
     private HttpRequestMessage CreateHttpRequest(KalshiRequest request, string path, string requestId)
     {
-        var httpRequest = new HttpRequestMessage(request.Method, path);
+        var uri = request.Method == HttpMethod.Get ? new Uri(_readBaseUri, path) : new Uri(path, UriKind.RelativeOrAbsolute);
+        var httpRequest = new HttpRequestMessage(request.Method, uri);
         httpRequest.Headers.TryAddWithoutValidation(RequestIdHeader, requestId);
 
         if (request.Content is not null)

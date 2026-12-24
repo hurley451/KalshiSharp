@@ -5,8 +5,10 @@ namespace KalshiSharp.Configuration;
 /// </summary>
 public sealed class KalshiClientOptions
 {
-    private static readonly Uri ProductionUri = new("https://api.elections.kalshi.com");
-    private static readonly Uri DemoUri = new("https://demo-api.kalshi.co");
+    private static readonly Uri ProductionUri = new("https://external-api.kalshi.com");
+    private static readonly Uri DemoUri = new("https://external-api.demo.kalshi.co");
+    private static readonly Uri ProductionReadUri = new("https://external-api-read.kalshi.com");
+    private static readonly Uri DemoReadUri = new("https://external-api-read.demo.kalshi.co");
 
     /// <summary>
     /// The API key for authentication.
@@ -63,6 +65,13 @@ public sealed class KalshiClientOptions
     {
         KalshiEnvironment.Production => ProductionUri,
         KalshiEnvironment.Demo => DemoUri,
+        _ => throw new ArgumentOutOfRangeException(nameof(Environment), Environment, "Invalid environment value.")
+    };
+
+    internal Uri GetEffectiveReadBaseUri() => BaseUri ?? Environment switch
+    {
+        KalshiEnvironment.Production => ProductionReadUri,
+        KalshiEnvironment.Demo => DemoReadUri,
         _ => throw new ArgumentOutOfRangeException(nameof(Environment), Environment, "Invalid environment value.")
     };
 }
