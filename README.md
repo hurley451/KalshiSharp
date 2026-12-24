@@ -698,11 +698,13 @@ catch (KalshiException ex)
 | `ApiKey` | Required | Your Kalshi API key ID |
 | `ApiSecret` | Required | Your RSA private key in PEM format |
 | `Environment` | `Production` | `Production` or `Demo` |
-| `BaseUri` | Auto | Override base URI |
+| `BaseUri` | Auto | Override the destination for both reads and writes |
 | `Timeout` | 30s | HTTP request timeout |
 | `ClockSkewTolerance` | 30s | Tolerance for timestamp validation |
 | `EnableRateLimiting` | true | Enable client-side rate limiting |
 | `RateLimits` | Basic tier: read burst 200, write burst 100 | Separate read, unscoped-write, and shard-write token budgets; override after checking account limits |
+
+With the built-in production or demo environment, REST GET requests use Kalshi's dedicated read host and writes use the trading host. Allow outbound HTTPS to both hosts. Setting `BaseUri` sends all REST methods to that URI, which preserves custom proxy and test-server configurations. Request paths and signing are unchanged. See [Kalshi's endpoint documentation](https://docs.kalshi.com/getting_started/api_environments).
 
 ## Project Structure
 
