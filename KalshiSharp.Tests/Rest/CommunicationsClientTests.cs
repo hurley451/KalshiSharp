@@ -5,12 +5,45 @@ using KalshiSharp.Models.Requests;
 using KalshiSharp.Models.Responses;
 using KalshiSharp.Rest.Communications;
 using KalshiSharp.Serialization;
+using NSubstitute;
 using Xunit;
 
 namespace KalshiSharp.Tests.Rest;
 
 public sealed class CommunicationsClientTests
 {
+    [Fact]
+    public async Task GetQuoteStatsAsync_UsesDocumentedRouteAndPropagatesErrors()
+    {
+        var http = Substitute.For<IKalshiHttpClient>();
+        var error = new InvalidOperationException("HTTP failure");
+        http.SendAsync<QuoteStatsResponse>(Arg.Any<KalshiRequest>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<QuoteStatsResponse>(error));
+        var client = new CommunicationsClient(http);
+
+        var action = () => client.GetQuoteStatsAsync();
+        (await action.Should().ThrowAsync<InvalidOperationException>()).Which.Should().BeSameAs(error);
+        _ = http.Received(1).SendAsync<QuoteStatsResponse>(
+            Arg.Is<KalshiRequest>(r => r.Method == HttpMethod.Get && r.Path == "/trade-api/v2/communications/quotes/stats"),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData(",\"last_burst_started_ts\":\"2026-12-10T12:00:00Z\"", true)]
+    [InlineData("", false)]
+    public void QuoteStatsResponse_ParsesCountsAndOptionalBurst(string timestamp, bool hasTimestamp)
+    {
+        var json = "{\"single\":{\"accepted_count\":10,\"confirmed_count\":8,\"penalized_count\":2},\"batch\":{\"accepted_count\":4,\"confirmed_count\":3,\"penalized_count\":1}" + timestamp + "}";
+        var response = JsonSerializer.Deserialize<QuoteStatsResponse>(json, KalshiJsonOptions.Default)!;
+        response.SingleRfqs.AcceptedCount.Should().Be(10);
+        response.SingleRfqs.ConfirmedCount.Should().Be(8);
+        response.SingleRfqs.PenalizedCount.Should().Be(2);
+        response.Batch.AcceptedCount.Should().Be(4);
+        response.Batch.ConfirmedCount.Should().Be(3);
+        response.Batch.PenalizedCount.Should().Be(1);
+        response.LastBurstStartedTs.Should().Be(hasTimestamp ? new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero) : null);
+    }
+
     [Fact]
     public async Task GetCommunicationsIdAsync_UsesDocumentedEndpointAndParsesResponse()
     {

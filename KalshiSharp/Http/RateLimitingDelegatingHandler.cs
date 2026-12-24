@@ -111,13 +111,16 @@ public sealed partial class RateLimitingDelegatingHandler : DelegatingHandler
             var balancePath = request.RequestUri is { IsAbsoluteUri: true } balanceAbsolute
                 ? balanceAbsolute.AbsolutePath
                 : request.RequestUri?.OriginalString.Split('?', 2)[0] ?? string.Empty;
+            var isQuoteStats = request.Method == HttpMethod.Get && balancePath.TrimEnd('/').Equals(
+                "/trade-api/v2/communications/quotes/stats", StringComparison.OrdinalIgnoreCase);
             return new RateLimitRequest
             {
                 IsWrite = false,
                 IsBalanceRead = request.Method == HttpMethod.Get && balancePath.TrimEnd('/').Equals(
                     "/trade-api/v2/portfolio/balance",
                     StringComparison.OrdinalIgnoreCase),
-                TokenCost = defaultTokenCost
+                IsQuoteStatsRead = isQuoteStats,
+                TokenCost = isQuoteStats ? 1 : defaultTokenCost
             };
         }
 
