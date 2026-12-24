@@ -9,6 +9,9 @@ public sealed record RateLimitRequest
     /// <summary>Whether the request consumes Kalshi's dedicated portfolio-balance budget.</summary>
     public bool IsBalanceRead { get; init; }
 
+    /// <summary>Whether the request consumes Kalshi's dedicated quote-statistics budget.</summary>
+    public bool IsQuoteStatsRead { get; init; }
+
     /// <summary>Number of server rate-limit tokens consumed.</summary>
     public required int TokenCost { get; init; }
 

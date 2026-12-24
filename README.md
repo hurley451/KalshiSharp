@@ -557,6 +557,11 @@ var communications = client.Communications
 var identity = await communications.GetCommunicationsIdAsync();
 Console.WriteLine($"Communications ID: {identity.CommunicationsId}");
 
+// Quote statistics have a separate limit of one request per second. Coordinate
+// requests across client instances that share an account.
+var quoteStats = await communications.GetQuoteStatsAsync();
+Console.WriteLine($"Confirmed single-RFQ quotes: {quoteStats.SingleRfqs.ConfirmedCount}");
+
 var rfqs = await communications.ListRfqsAsync(new RfqQuery
 {
     MarketTicker = "MARKET-ABC",

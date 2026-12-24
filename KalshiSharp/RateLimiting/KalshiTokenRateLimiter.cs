@@ -9,6 +9,7 @@ public sealed class KalshiTokenRateLimiter : IRateLimiter
 {
     private readonly Bucket _read;
     private readonly Bucket _balanceRead;
+    private readonly Bucket _quoteStatsRead;
     private readonly Bucket _unscopedWrite;
     private readonly ConcurrentDictionary<int, Bucket> _shardWrites = new();
     private readonly KalshiRateLimitOptions _options;
@@ -21,11 +22,12 @@ public sealed class KalshiTokenRateLimiter : IRateLimiter
         Validate(options);
         _read = CreateBucket(options.ReadTokensPerSecond, options.ReadTokenLimit, options.QueueLimit);
         _balanceRead = CreateBucket(options.BalanceTokensPerSecond, options.BalanceTokenLimit, options.QueueLimit);
+        _quoteStatsRead = CreateBucket(1, 1, options.QueueLimit);
         _unscopedWrite = CreateBucket(options.WriteTokensPerSecond, options.WriteTokenLimit, options.QueueLimit);
     }
 
     /// <inheritdoc />
-    public bool IsThrottling => _read.IsThrottling || _balanceRead.IsThrottling || _unscopedWrite.IsThrottling || _shardWrites.Values.Any(x => x.IsThrottling);
+    public bool IsThrottling => _read.IsThrottling || _balanceRead.IsThrottling || _quoteStatsRead.IsThrottling || _unscopedWrite.IsThrottling || _shardWrites.Values.Any(x => x.IsThrottling);
 
     /// <inheritdoc />
     public ValueTask WaitAsync(CancellationToken cancellationToken = default) =>
@@ -44,6 +46,7 @@ public sealed class KalshiTokenRateLimiter : IRateLimiter
                 CreateBucket(_options.WriteTokensPerSecond, _options.WriteTokenLimit, _options.QueueLimit)),
             { IsWrite: true } => _unscopedWrite,
             { IsBalanceRead: true } => _balanceRead,
+            { IsQuoteStatsRead: true } => _quoteStatsRead,
             _ => _read
         };
 
@@ -56,6 +59,7 @@ public sealed class KalshiTokenRateLimiter : IRateLimiter
         if (_disposed) return;
         _read.Dispose();
         _balanceRead.Dispose();
+        _quoteStatsRead.Dispose();
         _unscopedWrite.Dispose();
         foreach (var bucket in _shardWrites.Values) bucket.Dispose();
         _disposed = true;

@@ -23,7 +23,7 @@ where optional clients are introduced.
 | Incentive programs | Liquidity, margin maker-volume, and margin taker-volume program shapes; public DLP program listing and recurring incentive schedules |
 | Live data | Generic, legacy, batch, event, game-stat, weather index, and weather calibration endpoints |
 | API keys | List, create, generate, and delete API keys, including listed key algorithm metadata |
-| Communications | Communications identity, block-trade proposals, RFQ list/create/read/delete, quote list/create/read/delete/accept/confirm |
+| Communications | Communications identity, block-trade proposals, RFQ list/create/read/delete, quote list/create/read/delete/accept/confirm and quote statistics |
 
 ## WebSocket Coverage
 

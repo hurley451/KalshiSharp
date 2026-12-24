@@ -9,6 +9,22 @@ namespace KalshiSharp.Tests.Http;
 public sealed class KalshiTokenRateLimiterTests
 {
     [Fact]
+    public async Task QuoteStatsRead_UsesDedicatedSingleRequestBucket()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "https://example.test/trade-api/v2/communications/quotes/stats?x=1");
+        var classification = await RateLimitingDelegatingHandler.ClassifyAsync(request, 10, default);
+        classification.IsQuoteStatsRead.Should().BeTrue();
+        classification.TokenCost.Should().Be(1);
+
+        await using var limiter = new KalshiTokenRateLimiter(new KalshiRateLimitOptions());
+        await limiter.WaitAsync(classification);
+        await limiter.WaitAsync(new RateLimitRequest { IsWrite = false, TokenCost = 1 });
+        using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+        var wait = async () => await limiter.WaitAsync(classification, cancellation.Token);
+        await wait.Should().ThrowAsync<OperationCanceledException>();
+    }
+
+    [Fact]
     public void Defaults_MatchBasicTierWriteBucket()
     {
         var options = new KalshiRateLimitOptions();

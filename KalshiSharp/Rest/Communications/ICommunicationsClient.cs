@@ -8,6 +8,12 @@ namespace KalshiSharp.Rest.Communications;
 /// </summary>
 public interface ICommunicationsClient
 {
+    /// <summary>Gets quote confirmation statistics. Kalshi limits this endpoint to one request per second in a separate bucket.</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Single and batch RFQ quote statistics.</returns>
+    Task<QuoteStatsResponse> GetQuoteStatsAsync(CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException();
+
     /// <summary>Gets the caller's public communications ID.</summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The communications ID response.</returns>

@@ -10,6 +10,14 @@ internal sealed class CommunicationsClient(IKalshiHttpClient httpClient) : IComm
     private readonly IKalshiHttpClient _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
 
     /// <inheritdoc />
+    public Task<QuoteStatsResponse> GetQuoteStatsAsync(CancellationToken cancellationToken = default) =>
+        _httpClient.SendAsync<QuoteStatsResponse>(new KalshiRequest
+        {
+            Method = HttpMethod.Get,
+            Path = $"{BasePath}/quotes/stats"
+        }, cancellationToken);
+
+    /// <inheritdoc />
     public Task<CommunicationsIdResponse> GetCommunicationsIdAsync(CancellationToken cancellationToken = default) =>
         _httpClient.SendAsync<CommunicationsIdResponse>(new KalshiRequest
         {
