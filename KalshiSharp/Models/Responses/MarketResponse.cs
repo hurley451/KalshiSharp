@@ -9,6 +9,9 @@ namespace KalshiSharp.Models.Responses;
 /// </summary>
 public sealed record MarketResponse
 {
+    /// <summary>Selected legs that may lose while the combo still pays Yes; null when unavailable.</summary>
+    public int? AllowedLegMisses { get; init; }
+
     /// <summary>
     /// Unique ticker identifier for this market.
     /// </summary>
