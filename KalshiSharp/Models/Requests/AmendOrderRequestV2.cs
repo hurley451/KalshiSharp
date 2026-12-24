@@ -19,7 +19,7 @@ public sealed record AmendOrderRequestV2
 
     /// <summary>
     /// New price for the order in fixed-point dollars (e.g. "0.5600").
-    /// Omit to preserve the resting price.
+    /// Required. Send the current price to leave it unchanged.
     /// </summary>
     public string? Price { get; init; }
 

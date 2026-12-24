@@ -703,7 +703,7 @@ public sealed class OrderClientTests : IDisposable
                 .WithBody(body => body is not null
                     && body.Contains("\"ticker\":\"MARKET-ABC\"")
                     && body.Contains("\"side\":\"bid\"")
-                    && !body.Contains("\"price\"")
+                    && body.Contains("\"price\":\"0.4500\"")
                     && body.Contains("\"count\":\"12.00\"")
                     && body.Contains($"\"expiration_time\":{expirationTime.ToString(CultureInfo.InvariantCulture)}")
                     && body.Contains("\"exchange_index\":1"))
@@ -723,6 +723,7 @@ public sealed class OrderClientTests : IDisposable
         {
             Ticker = "MARKET-ABC",
             Side = OrderBookSide.Bid,
+            Price = "0.4500",
             Count = "12.00",
             ExpirationTime = expirationTime,
             ExchangeIndex = 1
@@ -731,6 +732,28 @@ public sealed class OrderClientTests : IDisposable
         result.OrderId.Should().Be("order-v2");
         result.RemainingCount.Should().Be("12.00");
         result.TsMs.Should().Be(1755600003123);
+    }
+
+    [Theory]
+    [InlineData(null, "12.00")]
+    [InlineData("", "12.00")]
+    [InlineData(" ", "12.00")]
+    [InlineData("0.4500", null)]
+    [InlineData("0.4500", "")]
+    [InlineData("0.4500", " ")]
+    public void AmendOrderV2Async_RequiresPriceAndCount(string? price, string? count)
+    {
+        var request = new AmendOrderRequestV2
+        {
+            Ticker = "MARKET-ABC",
+            Side = OrderBookSide.Bid,
+            Price = price,
+            Count = count!
+        };
+
+        Action act = () => _clientV2.AmendOrderAsync("order-v2", request);
+
+        act.Should().Throw<ArgumentException>();
     }
 
     [Fact]

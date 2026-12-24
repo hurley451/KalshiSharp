@@ -59,6 +59,10 @@ internal sealed class OrderClientV2 : IOrderClientV2
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(orderId);
         ArgumentNullException.ThrowIfNull(request);
+        if (string.IsNullOrWhiteSpace(request.Price) || string.IsNullOrWhiteSpace(request.Count))
+        {
+            throw new ArgumentException("Price and Count are required for an amendment.", nameof(request));
+        }
 
         var queryString = string.Empty;
         if (subaccount.HasValue)
