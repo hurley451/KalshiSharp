@@ -17,6 +17,8 @@ public sealed record RfqCreatedUpdate : WebSocketMessage<RfqCreatedUpdate.Messag
         public required string MarketTicker { get; init; }
         public string? EventTicker { get; init; }
         public string? ContractsFp { get; init; }
+        /// <summary>Selected legs that may lose while the combo still pays Yes; null when unavailable.</summary>
+        public int? AllowedLegMisses { get; init; }
         public DateTimeOffset? CreatedTs { get; init; }
     }
 }
