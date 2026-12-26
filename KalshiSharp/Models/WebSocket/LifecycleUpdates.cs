@@ -48,6 +48,13 @@ public sealed record MilestoneUpdated : WebSocketMessage<MilestoneUpdated.Messag
     }
 }
 
+/// <summary>Event finalization notification using the current envelope.</summary>
+public sealed record EventFinalizedNotification : WebSocketMessage<EventFinalizedUpdate.MessageBody>
+{
+    /// <inheritdoc />
+    public override string Type => "event_finalized";
+}
+
 /// <summary>Lifecycle update for a multivariate market.</summary>
 public sealed record MultivariateMarketLifecycleUpdate : WebSocketMessage<MarketLifecycleMessage>
 {

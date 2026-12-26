@@ -38,6 +38,7 @@ public sealed class WebSocketMessageConverter : JsonConverter<WebSocketMessage>
             "multivariate_market_lifecycle" => typeof(MultivariateMarketLifecycleUpdate),
             "event_lifecycle" => typeof(EventLifecycleUpdate),
             "milestone_updated" => typeof(MilestoneUpdated),
+            "event_finalized" => typeof(EventFinalizedNotification),
             "event_fee_update" => typeof(EventFeeUpdate),
             "order_group_update" => typeof(OrderGroupUpdate),
             "rfq_created" => typeof(RfqCreatedUpdate),
