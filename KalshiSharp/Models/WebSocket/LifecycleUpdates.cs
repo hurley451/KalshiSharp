@@ -28,6 +28,26 @@ public sealed record EventFinalizedUpdate : WebSocketMessage<EventFinalizedUpdat
     }
 }
 
+/// <summary>Notification that public milestone metadata changed.</summary>
+public sealed record MilestoneUpdated : WebSocketMessage<MilestoneUpdated.MessageBody>
+{
+    /// <inheritdoc />
+    public override string Type => "milestone_updated";
+
+    /// <summary>Milestone update payload.</summary>
+    public sealed record MessageBody
+    {
+        /// <summary>Updated milestone ID.</summary>
+        public required string MilestoneId { get; init; }
+
+        /// <summary>Update timestamp in Unix microseconds.</summary>
+        public long LastUpdatedTsUs { get; init; }
+
+        /// <summary>Updated public milestone.</summary>
+        public required MilestoneResponse Milestone { get; init; }
+    }
+}
+
 /// <summary>Lifecycle update for a multivariate market.</summary>
 public sealed record MultivariateMarketLifecycleUpdate : WebSocketMessage<MarketLifecycleMessage>
 {
