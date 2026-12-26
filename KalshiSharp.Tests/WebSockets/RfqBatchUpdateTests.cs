@@ -73,4 +73,54 @@ public sealed class RfqBatchUpdateTests
             actual.Should().Be(batchId.Length == 0 ? null : "b");
         }
     }
+    [Theory]
+    [InlineData("batch_quote_created")]
+    [InlineData("batch_quote_accepted")]
+    public void BatchQuote_PreservesChildren(string type)
+    {
+        var json = $$$"""{"type":"{{{type}}}","msg":{"batch_quote_id":"bq","rfq_batch_id":"b","quote_creator_id":"qc","rfq_creator_id":"rc","accepted_side":"no","quotes":[{"quote_id":"q","rfq_id":"r","market_ticker":"m","no_bid_dollars":"0.8000","contracts_accepted_fp":"3.00"}],"subaccount":2}}""";
+        var message = JsonSerializer.Deserialize<WebSocketMessage>(json, KalshiJsonOptions.Default);
+        var quotes = message switch
+        {
+            BatchQuoteCreatedUpdate m => m.Message.Quotes,
+            BatchQuoteAcceptedUpdate m => m.Message.Quotes,
+            _ => throw new InvalidOperationException("Unexpected message type")
+        };
+        quotes.Should().ContainSingle().Which.NoBidDollars.Should().Be("0.8000");
+        quotes[0].YesBidDollars.Should().BeNull();
+        quotes[0].ContractsAcceptedFp.Should().Be("3.00");
+    }
+
+    [Fact]
+    public void BestQuotes_PreservesMissingSide()
+    {
+        const string json = """{"type":"rfq_batch_best_quotes","msg":{"rfq_batch_id":"b","client_batch_id":"c","version":7,"yes_complete":false,"no_complete":true,"subaccount":3,"rfqs":[{"rfq_id":"r","market_ticker":"m","no_bid_dollars":"0.8000","contracts_fp":"4.00"}]}}""";
+        var update = JsonSerializer.Deserialize<WebSocketMessage>(json, KalshiJsonOptions.Default).Should().BeOfType<RfqBatchBestQuotesUpdate>().Subject;
+        update.Message.Version.Should().Be(7);
+        update.Message.NoComplete.Should().BeTrue();
+        update.Message.Subaccount.Should().Be(3);
+        update.Message.Rfqs[0].ContractsFp.Should().Be("4.00");
+        update.Message.Rfqs[0].YesBidDollars.Should().BeNull();
+        update.Message.Rfqs[0].NoBidDollars.Should().Be("0.8000");
+    }
+
+    [Theory]
+    [InlineData("rfq_batch_executed")]
+    [InlineData("batch_quote_executed")]
+    public void Executed_PreservesPartialOutcomes(string type)
+    {
+        var json = $$$"""{"type":"{{{type}}}","msg":{"batch_quote_id":"q","rfq_batch_id":"b","rfq_creator_id":"c","executed_rfq_ids":["r1"],"failed_rfq_ids":["r2"],"close_reason":"partially executed","subaccount":3}}""";
+        var message = JsonSerializer.Deserialize<WebSocketMessage>(json, KalshiJsonOptions.Default);
+        BatchExecutionBody body = message switch
+        {
+            RfqBatchExecutedUpdate m => m.Message,
+            BatchQuoteExecutedUpdate m => m.Message,
+            _ => throw new InvalidOperationException("Unexpected message type")
+        };
+        body.ExecutedRfqIds.Should().Equal("r1");
+        body.FailedRfqIds.Should().Equal("r2");
+        body.CloseReason.Should().Be("partially executed");
+        if (message is RfqBatchExecutedUpdate rfq) rfq.Message.Subaccount.Should().Be(3);
+        if (message is BatchQuoteExecutedUpdate quote) quote.Message.Subaccount.Should().Be(3);
+    }
 }
