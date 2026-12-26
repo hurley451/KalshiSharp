@@ -30,7 +30,7 @@ where optional clients are introduced.
 | Channel family | SDK coverage |
 |----------------|--------------|
 | Public market streams | Order book, ticker, trades, lifecycle, and multivariate lifecycle messages |
-| Private account streams | Fills, positions, user orders, order groups, and communications RFQ/quote notifications |
+| Private account streams | Fills, positions, user orders, order groups, and communications RFQ/quote and RFQ batch created/deleted notifications |
 | Connection behavior | Typed message dispatch, reconnect policy, replay support, cancellation, and unknown-message preservation |
 
 ## Notable Tracked Gaps

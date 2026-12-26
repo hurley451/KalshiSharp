@@ -43,6 +43,8 @@ public sealed class WebSocketMessageConverter : JsonConverter<WebSocketMessage>
             "order_group_update" => typeof(OrderGroupUpdate),
             "rfq_created" => typeof(RfqCreatedUpdate),
             "rfq_deleted" => typeof(RfqDeletedUpdate),
+            "rfq_batch_created" => typeof(RfqBatchCreatedUpdate),
+            "rfq_batch_deleted" => typeof(RfqBatchDeletedUpdate),
             "quote_created" => typeof(QuoteCreatedUpdate),
             "quote_accepted" => typeof(QuoteAcceptedUpdate),
             "quote_executed" => typeof(QuoteExecutedUpdate),

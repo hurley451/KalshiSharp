@@ -20,6 +20,8 @@ public sealed record RfqCreatedUpdate : WebSocketMessage<RfqCreatedUpdate.Messag
         /// <summary>Selected legs that may lose while the combo still pays Yes; null when unavailable.</summary>
         public int? AllowedLegMisses { get; init; }
         public DateTimeOffset? CreatedTs { get; init; }
+        /// <summary>Parent RFQ batch ID for a child RFQ; null for standalone RFQs.</summary>
+        public string? RfqBatchId { get; init; }
     }
 }
 
@@ -39,6 +41,8 @@ public sealed record RfqDeletedUpdate : WebSocketMessage<RfqDeletedUpdate.Messag
         public string? ContractsFp { get; init; }
         public string? TargetCostDollars { get; init; }
         public DateTimeOffset? DeletedTs { get; init; }
+        /// <summary>Parent RFQ batch ID for a child RFQ; null for standalone RFQs.</summary>
+        public string? RfqBatchId { get; init; }
     }
 }
 
@@ -86,6 +90,8 @@ public sealed record QuoteExecutedUpdate : WebSocketMessage<QuoteExecutedUpdate.
         public string? ClientOrderId { get; init; }
         public required string MarketTicker { get; init; }
         public DateTimeOffset? ExecutedTs { get; init; }
+        /// <summary>Parent RFQ batch ID when the executed quote is for a batch child.</summary>
+        public string? RfqBatchId { get; init; }
         public int? Subaccount { get; init; }
     }
 }
