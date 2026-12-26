@@ -405,6 +405,29 @@ public sealed class WebSocketReplayTests : IAsyncDisposable
     }
 
     [Fact]
+    public void MilestoneUpdated_DeserializesDocumentedPayload()
+    {
+        const string json = """
+        {"type":"milestone_updated","sid":5,"seq":11,"msg":{
+          "milestone_id":"milestone-1","last_updated_ts_us":1796140552100001,
+          "milestone":{"id":"milestone-1","category":"Sports","type":"football_game",
+            "start_date":"2026-12-05T18:00:00Z","related_event_tickers":["EVENT-1"],
+            "primary_event_tickers":["EVENT-1"],"title":"Game","notification_message":"Starts soon",
+            "details":{"home_team_id":"team-1"},"source_ids":{},
+            "last_updated_ts":"2026-12-01T15:55:52.100001Z"}}}
+        """;
+
+        var result = JsonSerializer.Deserialize<WebSocketMessage>(json, KalshiJsonOptions.Default);
+
+        var update = result.Should().BeOfType<MilestoneUpdated>().Subject;
+        update.Sid.Should().Be(5);
+        update.Message.MilestoneId.Should().Be("milestone-1");
+        update.Message.LastUpdatedTsUs.Should().Be(1796140552100001L);
+        update.Message.Milestone.Id.Should().Be("milestone-1");
+        update.Message.Milestone.Details.GetProperty("home_team_id").GetString().Should().Be("team-1");
+    }
+
+    [Fact]
     public void MarketLifecycleEventFinalized_Deserializes()
     {
         const string json = """{"type":"market_lifecycle_v2","sid":3,"msg":{"event_type":"event_finalized","event_ticker":"EVENT-1","finalized_ts":1796947200}}""";
