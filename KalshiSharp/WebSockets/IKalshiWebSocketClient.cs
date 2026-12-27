@@ -72,4 +72,8 @@ public interface IKalshiWebSocketClient : IAsyncDisposable
         IReadOnlyList<string>? marketTickers = null,
         CancellationToken cancellationToken = default) =>
         throw new NotSupportedException("This WebSocket client does not support subscription updates.");
+    /// <summary>Updates a Pyth subscription. Returns the command ID for response correlation. After reconnect, reapply changes using the new subscription ID.</summary>
+    Task<int> UpdatePythSubscriptionAsync(int subscriptionId, PythSubscriptionUpdateAction action,
+        IReadOnlyList<string>? underlyingTickers = null, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("This WebSocket client does not support Pyth subscription updates.");
 }

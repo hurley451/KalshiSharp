@@ -37,6 +37,7 @@ public sealed partial class KalshiWebSocketClient : IKalshiWebSocketClient
 
     private readonly Channel<WebSocketMessage> _messageChannel;
     private readonly HashSet<WebSocketSubscription> _activeSubscriptions = [];
+    private int _nextPythCommandId = 3;
     private readonly object _subscriptionLock = new();
     private readonly SemaphoreSlim _sendLock = new(1, 1);
 
@@ -278,6 +279,33 @@ public sealed partial class KalshiWebSocketClient : IKalshiWebSocketClient
         var command = WebSocketSubscription.ToUpdateCommand(subscriptionId, action, tickers);
         var bytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(command, KalshiJsonOptions.Default));
         await SendAsync(bytes, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async Task<int> UpdatePythSubscriptionAsync(int subscriptionId, PythSubscriptionUpdateAction action,
+        IReadOnlyList<string>? underlyingTickers = null, CancellationToken cancellationToken = default)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(subscriptionId);
+        EnsureAuthenticated();
+        if (!Enum.IsDefined(action))
+            throw new ArgumentOutOfRangeException(nameof(action));
+        if (action != PythSubscriptionUpdateAction.UnderlyingList &&
+            (underlyingTickers is null || underlyingTickers.Count == 0 || underlyingTickers.Any(string.IsNullOrWhiteSpace)))
+            throw new ArgumentException("Underlying tickers are required for subscribe and unsubscribe actions.", nameof(underlyingTickers));
+        if (action == PythSubscriptionUpdateAction.UnderlyingList && underlyingTickers is { Count: > 0 })
+            throw new ArgumentException("Underlying list does not accept tickers.", nameof(underlyingTickers));
+
+        var commandId = Interlocked.Increment(ref _nextPythCommandId);
+        var command = new
+        {
+            id = commandId,
+            cmd = "update_subscription",
+            @params = new { sid = subscriptionId, action, underlying_tickers = action == PythSubscriptionUpdateAction.UnderlyingList ? null : underlyingTickers }
+        };
+        var bytes = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(command, KalshiJsonOptions.Default));
+        await SendAsync(bytes, cancellationToken).ConfigureAwait(false);
+        return commandId;
     }
 
     /// <inheritdoc />

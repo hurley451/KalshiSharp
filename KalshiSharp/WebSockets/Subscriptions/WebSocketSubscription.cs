@@ -144,6 +144,11 @@ internal sealed record SubscriptionParams
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public SubscriptionUpdateAction? Action { get; init; }
 
+    /// <summary>Pyth underlying ticker symbols for subscription commands.</summary>
+    [JsonPropertyName("underlying_tickers")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? UnderlyingTickers { get; init; }
+
     /// <summary>Restricts communications RFQ events to RFQs created by the authenticated user.</summary>
     [JsonPropertyName("user_filter")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
