@@ -664,6 +664,8 @@ The authenticated [Pyth value feed](https://docs.kalshi.com/websockets/pyth-valu
 
 Use `UpdatePythSubscriptionAsync` with the server-assigned `sid` for ticker changes and discovery; the returned command ID correlates responses. On reconnect, the initial subscription is replayed, but subsequent ticker updates are not retained. Reapply those changes using the new `sid`. In all-mode, removing an individual ticker does not exclude it; unsubscribe `["all"]` to disable all-mode.
 
+Subscribe to `new CoverMarketLifecycleSubscription()` to receive on-request cover market and event lifecycle updates. The channel covers `KXRFQ` markets and events, does not accept market filters or subscription updates, and emits existing `EventLifecycleUpdate` messages alongside `CoverMarketLifecycleUpdate`. Creation messages omit market title and rules; retrieve those through the market REST endpoint. See the [cover lifecycle documentation](https://docs.kalshi.com/websockets/cover-market-and-event-lifecycle).
+
 ## Error Handling
 
 The SDK provides strongly-typed exceptions for different error scenarios:
