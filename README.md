@@ -660,6 +660,10 @@ await foreach (var message in wsClient.Messages)
 }
 ```
 
+The authenticated [Pyth value feed](https://docs.kalshi.com/websockets/pyth-value) requires a paid subscription, with pricing and trial terms set by Kalshi. Subscribe with `new PythSubscription { UnderlyingTickers = ["Metal.XAU/USD"] }`, use `["all"]` for all available underlyings, or omit tickers to start empty. `PythValueUpdate` preserves the quoted value as a string; Treasury yield values are percentages, not dollar prices. `PythUnderlyingList` contains recently observed symbols rather than a complete catalog.
+
+Use `UpdatePythSubscriptionAsync` with the server-assigned `sid` for ticker changes and discovery; the returned command ID correlates responses. On reconnect, the initial subscription is replayed, but subsequent ticker updates are not retained. Reapply those changes using the new `sid`. In all-mode, removing an individual ticker does not exclude it; unsubscribe `["all"]` to disable all-mode.
+
 ## Error Handling
 
 The SDK provides strongly-typed exceptions for different error scenarios:

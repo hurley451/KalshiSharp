@@ -88,6 +88,42 @@ public sealed class WebSocketReplayTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task PythSubscription_SendsDocumentedCommands()
+    {
+        _mockConnection.SetupConnect();
+        await _client.ConnectAsync();
+        await _client.SubscribeAsync(new PythSubscription { UnderlyingTickers = ["Metal.XAU/USD", "InterestRate.US2Y"] });
+        using (var initial = JsonDocument.Parse(_mockConnection.SentMessages[^1]))
+        {
+            initial.RootElement.GetProperty("params").GetProperty("channels")[0].GetString().Should().Be("pyth_value");
+            initial.RootElement.GetProperty("params").GetProperty("underlying_tickers")[1].GetString().Should().Be("InterestRate.US2Y");
+            initial.RootElement.GetProperty("params").TryGetProperty("market_tickers", out _).Should().BeFalse();
+        }
+        await _client.SubscribeAsync(new PythSubscription());
+        using (var empty = JsonDocument.Parse(_mockConnection.SentMessages[^1]))
+            empty.RootElement.GetProperty("params").TryGetProperty("underlying_tickers", out _).Should().BeFalse();
+
+        var firstId = await _client.UpdatePythSubscriptionAsync(17, PythSubscriptionUpdateAction.SubscribeUnderlyings, ["all"]);
+        using (var update = JsonDocument.Parse(_mockConnection.SentMessages[^1]))
+        {
+            var parameters = update.RootElement.GetProperty("params");
+            update.RootElement.GetProperty("id").GetInt32().Should().Be(firstId);
+            parameters.GetProperty("sid").GetInt32().Should().Be(17);
+            parameters.GetProperty("action").GetString().Should().Be("subscribe_underlyings");
+            parameters.GetProperty("underlying_tickers")[0].GetString().Should().Be("all");
+        }
+        await _client.UpdatePythSubscriptionAsync(17, PythSubscriptionUpdateAction.UnsubscribeUnderlyings, ["all"]);
+        _mockConnection.SentMessages[^1].Should().Contain("unsubscribe_underlyings");
+        var listId = await _client.UpdatePythSubscriptionAsync(17, PythSubscriptionUpdateAction.UnderlyingList);
+        listId.Should().NotBe(firstId);
+        using (var list = JsonDocument.Parse(_mockConnection.SentMessages[^1]))
+            list.RootElement.GetProperty("id").GetInt32().Should().Be(listId);
+        _mockConnection.SentMessages[^1].Should().Contain("underlying_list").And.NotContain("underlying_tickers");
+        var invalid = () => _client.UpdatePythSubscriptionAsync(17, PythSubscriptionUpdateAction.SubscribeUnderlyings);
+        await invalid.Should().ThrowAsync<ArgumentException>();
+    }
+
+    [Fact]
     public void State_Initially_IsDisconnected()
     {
         _client.State.Should().Be(ConnectionState.Disconnected);
