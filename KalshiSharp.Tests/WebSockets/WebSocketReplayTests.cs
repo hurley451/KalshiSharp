@@ -310,6 +310,17 @@ public sealed class WebSocketReplayTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task SubscribeAsync_CoverLifecycleDoesNotSendMarketFilters()
+    {
+        _mockConnection.SetupConnect();
+        await _client.ConnectAsync();
+        await _client.SubscribeAsync(new CoverMarketLifecycleSubscription { Markets = ["ignored"] });
+        var command = _mockConnection.SentMessages[^1];
+        command.Should().Contain("\"channels\":[\"cover_market_lifecycle\"]");
+        command.Should().NotContain("market_tickers");
+    }
+
+    [Fact]
     public async Task SubscribeAsync_CommunicationsUsesDocumentedFiltersWithoutMarketTickers()
     {
         _mockConnection.SetupConnect();

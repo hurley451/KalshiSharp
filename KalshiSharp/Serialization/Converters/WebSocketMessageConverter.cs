@@ -38,6 +38,7 @@ public sealed class WebSocketMessageConverter : JsonConverter<WebSocketMessage>
             "pyth_value_underlying_list" => typeof(PythUnderlyingList),
             "market_lifecycle_v2" => ResolveMarketLifecycleType(root),
             "multivariate_market_lifecycle" => typeof(MultivariateMarketLifecycleUpdate),
+            "cover_market_lifecycle" => typeof(CoverMarketLifecycleUpdate),
             "event_lifecycle" => typeof(EventLifecycleUpdate),
             "milestone_updated" => typeof(MilestoneUpdated),
             "event_finalized" => typeof(EventFinalizedNotification),
