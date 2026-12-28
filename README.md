@@ -523,6 +523,8 @@ Percentages must total 100 unless the allocation list is empty, which disables a
 
 ### API Key Administration
 
+Kalshi can create or generate RSA and Ed25519 keys. The built-in signer supports RSA only. A compatible custom signer can be supplied to the dependency-injection REST pipeline; the convenience REST client and built-in WebSocket client do not support Ed25519. Omit `KeyType` when generating a key to use Kalshi's RSA default.
+
 ```csharp
 using KalshiSharp.Models.Common;
 using KalshiSharp.Models.Requests;

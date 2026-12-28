@@ -53,6 +53,9 @@ public sealed record GenerateApiKeyResponse
     /// <summary>Generated API key ID.</summary>
     public required string ApiKeyId { get; init; }
 
+    /// <summary>Algorithm reported by Kalshi, such as <c>rsa</c> or <c>ed25519</c>.</summary>
+    public string? KeyType { get; init; }
+
     /// <summary>
     /// One-time private key material. Store it immediately; Kalshi cannot return it again.
     /// </summary>

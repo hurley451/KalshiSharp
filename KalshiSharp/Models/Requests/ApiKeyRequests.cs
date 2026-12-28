@@ -26,7 +26,7 @@ public sealed record CreateApiKeyRequest
     /// <summary>Human-readable API key name.</summary>
     public required string Name { get; init; }
 
-    /// <summary>RSA public key in PEM format.</summary>
+    /// <summary>RSA or Ed25519 public key in PEM format. The built-in signer supports RSA only.</summary>
     public required string PublicKey { get; init; }
 
     /// <summary>Optional API key scopes. Omit for Kalshi's default full access.</summary>
@@ -44,6 +44,9 @@ public sealed record GenerateApiKeyRequest
 {
     /// <summary>Human-readable API key name.</summary>
     public required string Name { get; init; }
+
+    /// <summary>Optional key algorithm, such as <c>rsa</c> or <c>ed25519</c>. Kalshi defaults to RSA. The built-in signer supports RSA only.</summary>
+    public string? KeyType { get; init; }
 
     /// <summary>Optional API key scopes. Omit for Kalshi's default full access.</summary>
     public IReadOnlyList<string>? Scopes { get; init; }
