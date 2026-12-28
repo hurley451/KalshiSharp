@@ -19,6 +19,12 @@ public sealed record PositionQuery : PaginationParameters
     /// </summary>
     public IReadOnlyList<string>? CountFilter { get; init; }
 
+    /// <summary>
+    /// Optional event-group ordering. Use <c>event_ticker</c> for ascending ticker order.
+    /// Keep this value and filters unchanged when following a pagination cursor.
+    /// </summary>
+    public string? SortBy { get; init; }
+
     /// <summary>Filter by subaccount, including zero for the primary account.</summary>
     public int? Subaccount { get; init; }
 
@@ -38,6 +44,7 @@ public sealed record PositionQuery : PaginationParameters
         AppendPaginationParameters(builder);
         builder.AppendIfNotEmpty("ticker", Ticker);
         builder.AppendIfNotEmpty("event_ticker", EventTicker);
+        builder.AppendIfNotEmpty("sort_by", SortBy);
         if (Subaccount.HasValue)
         {
             builder.Append("subaccount", Subaccount.Value.ToString(CultureInfo.InvariantCulture));
