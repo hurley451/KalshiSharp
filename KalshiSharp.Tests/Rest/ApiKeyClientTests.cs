@@ -183,6 +183,25 @@ public sealed class ApiKeyClientTests : IDisposable
     }
 
     [Fact]
+    public void GenerateApiKey_ModelsPreserveKeyTypeAndOmitDefault()
+    {
+        var defaultJson = JsonSerializer.Serialize(new GenerateApiKeyRequest { Name = "default" }, KalshiJsonOptions.Default);
+        defaultJson.Should().NotContain("key_type");
+
+        var requestJson = JsonSerializer.Serialize(new GenerateApiKeyRequest { Name = "ed", KeyType = "ed25519" }, KalshiJsonOptions.Default);
+        requestJson.Should().Contain("\"key_type\":\"ed25519\"");
+
+        var response = JsonSerializer.Deserialize<GenerateApiKeyResponse>(
+            """{"api_key_id":"key","private_key":"secret","key_type":"ed25519"}""", KalshiJsonOptions.Default);
+        response!.KeyType.Should().Be("ed25519");
+        response.ToString().Should().NotContain("secret");
+
+        var legacy = JsonSerializer.Deserialize<GenerateApiKeyResponse>(
+            """{"api_key_id":"key","private_key":"secret"}""", KalshiJsonOptions.Default);
+        legacy!.KeyType.Should().BeNull();
+    }
+
+    [Fact]
     public async Task GenerateApiKeyAsync_RedactsPrivateKeyFromDeserializationExceptionRawResponse()
     {
         var privateKey = "-----BEGIN PRIVATE KEY-----\nsecret\n-----END PRIVATE KEY-----";
