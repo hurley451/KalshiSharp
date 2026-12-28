@@ -552,6 +552,16 @@ public sealed class PortfolioClientTests : IDisposable
     }
 
     [Fact]
+    public void PositionQuery_SortByIsOptionalAndPreservedWithCursor()
+    {
+        new PositionQuery().ToQueryString().Should().NotContain("sort_by");
+        var query = new PositionQuery { SortBy = "event_ticker", Cursor = "next/page", EventTicker = "EVENT-1" }.ToQueryString();
+        query.Should().Contain("sort_by=event_ticker");
+        query.Should().Contain("cursor=next%2Fpage");
+        query.Should().Contain("event_ticker=EVENT-1");
+    }
+
+    [Fact]
     public async Task ListFillsAsync_CurrentPayload_ParsesFixedPointFieldsAndTimeFilters()
     {
         _server.Given(Request.Create()
