@@ -108,6 +108,33 @@ internal sealed class PortfolioClient : IPortfolioClient
     }
 
     /// <inheritdoc />
+    public Task<IntraAccountTransfersResponse> ListIntraAccountTransfersAsync(
+        IntraAccountTransferQuery? query = null,
+        CancellationToken cancellationToken = default)
+    {
+        var request = new KalshiRequest
+        {
+            Method = HttpMethod.Get,
+            Path = $"{BasePath}/intra_exchange_instance_transfers{query?.ToQueryString()}"
+        };
+        return _httpClient.SendAsync<IntraAccountTransfersResponse>(request, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<SingleIntraAccountTransferResponse> GetIntraAccountTransferAsync(
+        string transferId,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(transferId);
+        var request = new KalshiRequest
+        {
+            Method = HttpMethod.Get,
+            Path = $"{BasePath}/intra_exchange_instance_transfers/{Uri.EscapeDataString(transferId)}"
+        };
+        return _httpClient.SendAsync<SingleIntraAccountTransferResponse>(request, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public Task<SubaccountTransfersResponse> ListSubaccountTransfersAsync(
         SubaccountTransferQuery? query = null,
         CancellationToken cancellationToken = default)

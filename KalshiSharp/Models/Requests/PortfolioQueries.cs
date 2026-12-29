@@ -80,6 +80,23 @@ public sealed record CreditHistoryQuery : PaginationParameters
     }
 }
 
+/// <summary>Pagination parameters for intra-account transfer history.</summary>
+public sealed record IntraAccountTransferQuery : PaginationParameters
+{
+    /// <summary>Builds the encoded query string. The limit must be between 1 and 500.</summary>
+    public string ToQueryString()
+    {
+        if (Limit is < 1 or > 500)
+        {
+            throw new ArgumentOutOfRangeException(nameof(Limit), Limit, "Limit must be between 1 and 500.");
+        }
+
+        var builder = new QueryStringBuilder();
+        AppendPaginationParameters(builder);
+        return builder.Build();
+    }
+}
+
 /// <summary>Query parameters for subaccount transfer history.</summary>
 public sealed record SubaccountTransferQuery : PaginationParameters
 {
