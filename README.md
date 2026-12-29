@@ -460,6 +460,14 @@ var intraAccountTransfer = await client.Portfolio.IntraAccountTransferAsync(new 
 });
 Console.WriteLine($"Transfer ID: {intraAccountTransfer.TransferId}");
 
+// Read transfer status or page through transfer history.
+var transfer = await client.Portfolio.GetIntraAccountTransferAsync(intraAccountTransfer.TransferId);
+var transfers = await client.Portfolio.ListIntraAccountTransfersAsync(new IntraAccountTransferQuery
+{
+    Limit = 100
+});
+Console.WriteLine($"Status: {transfer.Transfer.Status}; next cursor: {transfers.Cursor}");
+
 // FCM-only resting order summary
 var resting = await client.Portfolio.GetTotalRestingOrderValueAsync();
 Console.WriteLine($"Resting order value: {resting.TotalRestingOrderValue} cents");

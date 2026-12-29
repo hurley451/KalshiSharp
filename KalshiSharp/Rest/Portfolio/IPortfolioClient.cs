@@ -41,6 +41,18 @@ public interface IPortfolioClient
         CancellationToken cancellationToken = default) =>
         throw new NotSupportedException("This portfolio client does not support intra-account transfers.");
 
+    /// <summary>Lists intra-account transfers, newest first.</summary>
+    Task<IntraAccountTransfersResponse> ListIntraAccountTransfersAsync(
+        IntraAccountTransferQuery? query = null,
+        CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("This portfolio client does not support intra-account transfer history.");
+
+    /// <summary>Gets an intra-account transfer by its ID.</summary>
+    Task<SingleIntraAccountTransferResponse> GetIntraAccountTransferAsync(
+        string transferId,
+        CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("This portfolio client does not support intra-account transfer reads.");
+
     /// <summary>Lists subaccount transfer history.</summary>
     Task<SubaccountTransfersResponse> ListSubaccountTransfersAsync(
         SubaccountTransferQuery? query = null,
