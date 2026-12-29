@@ -11,6 +11,7 @@ public interface IOrderClient
     /// <summary>
     /// Creates a new order on the exchange.
     /// </summary>
+    /// <remarks>Kalshi documents this legacy write endpoint as removed and returning HTTP 410. Use <see cref="IOrderClientV2.CreateOrderAsync"/> for event orders.</remarks>
     /// <param name="request">The order creation request.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The created order details.</returns>
@@ -19,6 +20,7 @@ public interface IOrderClient
     /// <summary>
     /// Amends an existing order (price and/or quantity).
     /// </summary>
+    /// <remarks>Kalshi documents this legacy write endpoint as removed and returning HTTP 410. Use <see cref="IOrderClientV2.AmendOrderAsync"/> for event orders.</remarks>
     /// <param name="orderId">The order ID to amend.</param>
     /// <param name="request">The amendment request.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -28,6 +30,7 @@ public interface IOrderClient
     /// <summary>
     /// Cancels an existing order.
     /// </summary>
+    /// <remarks>Kalshi documents this legacy write endpoint as removed and returning HTTP 410. Use <see cref="IOrderClientV2.CancelOrderAsync"/> for event orders.</remarks>
     /// <param name="orderId">The order ID to cancel.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The cancelled order details.</returns>

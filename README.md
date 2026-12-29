@@ -315,6 +315,13 @@ Console.WriteLine($"{eventData.LiveData.Type}: {eventData.LiveData.DefaultRange}
 
 ### Place and Cancel Orders
 
+Kalshi documents the legacy `/portfolio/orders` write endpoints as removed, returning HTTP 410
+with code `deprecated_v1_order_endpoint`. Migrate `client.Orders.CreateOrderAsync`,
+`AmendOrderAsync`, and `CancelOrderAsync` to the corresponding methods on `client.OrdersV2`.
+V2 uses different request and response models, including a single-book bid/ask side and fixed-point
+dollar prices, so review the [V2 contract](https://docs.kalshi.com/api-reference/orders/create-order-v2)
+when migrating. Order reads remain available through `client.Orders`.
+
 ```csharp
 using KalshiSharp.Models.Requests;
 
