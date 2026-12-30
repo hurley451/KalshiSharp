@@ -75,6 +75,20 @@ internal sealed class EventClient : IEventClient
     }
 
     /// <inheritdoc />
+    public Task<EventForecastHistoryResponse> GetForecastPercentileHistoryAsync(string seriesTicker, string eventTicker, EventForecastHistoryQuery query, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(seriesTicker);
+        ArgumentException.ThrowIfNullOrWhiteSpace(eventTicker);
+        ArgumentNullException.ThrowIfNull(query);
+        var request = new KalshiRequest
+        {
+            Method = HttpMethod.Get,
+            Path = $"/trade-api/v2/series/{Uri.EscapeDataString(seriesTicker)}/events/{Uri.EscapeDataString(eventTicker)}/forecast_percentile_history{query.ToQueryString()}"
+        };
+        return _httpClient.SendAsync<EventForecastHistoryResponse>(request, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public Task<EventsResponse> ListEventsAsync(EventQuery? query = null, CancellationToken cancellationToken = default)
     {
         var queryString = query?.ToQueryString() ?? string.Empty;

@@ -12,7 +12,7 @@ where optional clients are introduced.
 | Account | Endpoint and token-cost discovery |
 | Markets | Listing, details, order books, trades, candlesticks, localized responses, settlement bounds, dynamic price ranges |
 | Weather point markets | Availability discovery and explicit create-or-retrieve calls |
-| Events | Listing, details, nested markets, categories, lifecycle-related market metadata |
+| Events | Listing, details, nested markets, categories, lifecycle-related market metadata, forecast percentile history |
 | Series | List and get with discovery categories, product metadata, and volume |
 | Structured targets and milestones | List/get endpoints for live-data and event discovery |
 | Multivariate collections | List/get collections with associated events, price-level structures, and price ranges |

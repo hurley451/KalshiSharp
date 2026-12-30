@@ -26,6 +26,15 @@ public interface IEventClient
     Task<EventResponse> GetEventMetadataAsync(string eventTicker, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException("This event client does not support metadata-only event reads.");
 
+    /// <summary>Gets authenticated historical forecasts at specific percentiles.</summary>
+    /// <param name="seriesTicker">Series ticker.</param>
+    /// <param name="eventTicker">Event ticker.</param>
+    /// <param name="query">Percentiles and time range.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Forecast history.</returns>
+    Task<EventForecastHistoryResponse> GetForecastPercentileHistoryAsync(string seriesTicker, string eventTicker, EventForecastHistoryQuery query, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("This event client does not support forecast history.");
+
     /// <summary>
     /// Lists events with optional filtering and pagination.
     /// </summary>
