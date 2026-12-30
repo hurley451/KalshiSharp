@@ -56,14 +56,18 @@ public interface IOrderClientV2
             throw new NotSupportedException("This V2 order client does not support batch order cancellation.");
 
         /// <summary>
-        /// Cancels up to 10,000 resting event orders across every exchange shard.
+        /// Cancels a Direct member's resting event-market orders across every exchange shard.
         /// </summary>
         /// <remarks>
-        /// Kalshi may also cancel newly placed matching orders during the minute after this request.
+        /// Kalshi repeats cancellation passes until a pass finds nothing to cancel or a fixed pass limit is reached.
+        /// Orders placed while the request is in progress may also be cancelled. A successful response
+        /// does not guarantee that no orders remain; list resting orders afterwards to verify.
+        /// Use this operation for emergencies and cancel orders by ID for routine cancellations.
         /// </remarks>
         /// <param name="subaccount">
         /// Optional subaccount filter (0 for primary, 1-63 for subaccounts).
-        /// Omit to select matching orders from any subaccount.
+        /// Omit to select matching orders from any subaccount available to the API key.
+        /// A subaccount-restricted key is limited to its locked subaccount.
         /// </param>
         /// <param name="cancellationToken">Cancellation token.</param>
         Task CancelAllOrdersAsync(

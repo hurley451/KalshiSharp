@@ -363,9 +363,11 @@ var cancelled = await ordersV2.CancelOrderAsync(order.OrderId, new CancelOrderQu
     MarketTicker = request.Ticker
 });
 
-// Explicitly cancel up to 10,000 resting event orders across every shard and subaccount.
-// If more than 10,000 match, Kalshi selects the cancelled orders arbitrarily.
-// Newly placed matching orders may also be cancelled during the minute after this request.
+// Emergency cancellation of a Direct member's resting event-market orders across shards.
+// Without a filter, an unrestricted key can cancel orders in any subaccount; a restricted
+// key is limited to its locked subaccount. Orders placed during the request may also be
+// cancelled. Success does not guarantee that no orders remain; list resting orders to
+// verify. Cancel by ID for routine work.
 await ordersV2.CancelAllOrdersAsync();
 
 // Restrict the same operation to one subaccount.
