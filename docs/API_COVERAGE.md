@@ -39,3 +39,5 @@ where optional clients are introduced.
 - Ed25519 key support is security-sensitive and needs explicit signing design before implementation.
 
 Use GitHub issues for the current authoritative backlog.
+
+CF Benchmarks REST passthrough supports authenticated current and historical provider paths; WebSocket support remains separate.

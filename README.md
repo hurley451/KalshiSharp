@@ -498,6 +498,25 @@ var archived = await historical.ListMarketsAsync(new HistoricalMarketQuery
 });
 ```
 
+### CF Benchmarks REST passthrough
+
+Accounts with CF Benchmarks entitlement can request current and historical data through Kalshi:
+
+```csharp
+var cf = client.CfBenchmarks
+    ?? throw new NotSupportedException("This client does not provide CF Benchmarks access.");
+var current = await cf.GetCurrentAsync("values", new Dictionary<string, string?> { ["id"] = "BRTI" });
+var history = await cf.GetHistoricalAsync("values", new Dictionary<string, string?>
+{
+    ["id"] = "BRTI", ["timespan"] = "HOUR", ["timestamp"] = "2026-08-21T14:00:00.000Z"
+});
+Console.WriteLine(current.Data.GetRawText());
+```
+
+Provider payloads are available as raw JSON under `Data`. Each request costs 50 read tokens;
+Kalshi ignores `includeVerification`. Historical windows may contain large tick-level responses.
+See the [CF Benchmarks passthrough documentation](https://docs.kalshi.com/cfbenchmarks/rest-passthrough).
+
 ### Incentive Programs
 
 ```csharp
