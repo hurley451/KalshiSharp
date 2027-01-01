@@ -29,10 +29,14 @@ public sealed record IncentiveProgramResponse
     /// <summary>Gets when the incentive period ends.</summary>
     public required DateTimeOffset EndDate { get; init; }
 
-    /// <summary>Gets the total reward for the period in centi-cents.</summary>
+    /// <summary>Gets the total reward pool for the period in centi-cents.</summary>
+    /// <remarks>For liquidity programs starting on or after January 1, 2027 at midnight Eastern,
+    /// the period pool is split into equal daily pools.</remarks>
     public required long PeriodReward { get; init; }
 
     /// <summary>Gets whether the incentive has been paid out.</summary>
+    /// <remarks>For liquidity programs starting on or after January 1, 2027 at midnight Eastern,
+    /// this becomes true after the program ends, every day is scored, and all payments due are submitted.</remarks>
     public required bool PaidOut { get; init; }
 
     /// <summary>Gets the optional discount factor in basis points.</summary>

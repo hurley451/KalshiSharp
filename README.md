@@ -515,6 +515,8 @@ foreach (var program in programs.Items)
 }
 ```
 
+Liquidity programs starting on or after January 1, 2027 at 12:00 AM Eastern are scored and paid for each 24 hours from `StartDate`. `PeriodReward` remains the total period pool, split into equal daily pools; daily payouts depend on scores and excluded snapshots, with a $0.01 minimum payment per user per day. `PaidOut` becomes true after the program ends, every day has been scored, and all payments due have been submitted. Earlier programs are scored and paid once for the whole period.
+
 The shared endpoint also supports `IncentiveProgramType.MarginMakerVolume` and `IncentiveProgramType.MarginTakerVolume`. Margin programs may omit `MarketId`, `MarketTicker`, and other event-only fields; `MaxRewardPerAccount` exposes the optional account reward cap in centi-cents.
 
 ### Target Balance Allocation
