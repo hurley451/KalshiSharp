@@ -764,6 +764,7 @@ public sealed class WebSocketReplayTests : IAsyncDisposable
               "sending_ts_ms": 1787155200999,
               "msg": {
                 "order_id": "order-current",
+                "last_update_reason": "PostOnlyCrossCancel",
                 "ticker": "KXTEST-26AUG19",
                 "exchange_index": 2,
                 "is_yes": true,
@@ -817,6 +818,7 @@ public sealed class WebSocketReplayTests : IAsyncDisposable
         var position = JsonSerializer.Deserialize<WebSocketMessage>(positionJson, KalshiJsonOptions.Default)
             .Should().BeOfType<MarketPositionUpdate>().Subject;
 
+        order.Message.LastUpdateReason.Should().Be("PostOnlyCrossCancel");
         order.Message.RemainingCountFp.Should().Be("4.00");
         order.Message.ExchangeIndex.Should().Be(2);
         order.Message.IsYes.Should().BeTrue();
@@ -827,6 +829,20 @@ public sealed class WebSocketReplayTests : IAsyncDisposable
         fill.Message.OutcomeSide.Should().Be(OrderSide.Yes);
         fill.Message.ExchangeIndex.Should().Be(1);
         position.Message.PositionFp.Should().Be("6.00");
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("FutureReason")]
+    public void UserOrderUpdate_AcceptsOptionalAndUnknownUpdateReason(string? reason)
+    {
+        var json = reason is null
+            ? """{"type":"user_order","msg":{"order_id":"o","ticker":"t"}}"""
+            : """{"type":"user_order","msg":{"order_id":"o","ticker":"t","last_update_reason":"REASON"}}""".Replace("REASON", reason);
+
+        var update = JsonSerializer.Deserialize<WebSocketMessage>(json, KalshiJsonOptions.Default)
+            .Should().BeOfType<UserOrderUpdate>().Subject;
+        update.Message.LastUpdateReason.Should().Be(reason);
     }
 
     [Fact]

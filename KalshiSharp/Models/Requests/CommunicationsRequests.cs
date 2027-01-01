@@ -246,7 +246,9 @@ public sealed record CreateQuoteRequest
     /// <summary>Whether to rest the remainder of the quote after execution.</summary>
     public required bool RestRemainder { get; init; }
 
-    /// <summary>Whether to cancel instead of crossing if the quote would take liquidity.</summary>
+    /// <summary>Whether the quote is post-only.</summary>
+    /// <remarks>A post-only quote that would cross is rejected on creation; a confirmed quote can also
+    /// be rejected at execution if it would cross.</remarks>
     public bool? PostOnly { get; init; }
 
     /// <summary>Number of allowed missed legs for a multivariate RFQ quote, when required by the RFQ.</summary>

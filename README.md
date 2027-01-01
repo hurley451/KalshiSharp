@@ -322,6 +322,11 @@ V2 uses different request and response models, including a single-book bid/ask s
 dollar prices, so review the [V2 contract](https://docs.kalshi.com/api-reference/orders/create-order-v2)
 when migrating. Order reads remain available through `client.Orders`.
 
+A post-only order that crosses on entry returns `400 invalid_order` with `post only cross`
+details. Such an order is omitted from order lists, and its order and queue-position reads return
+404. Cancellation notifications remain available on `user_orders`, with
+`LastUpdateReason` set to `PostOnlyCrossCancel`.
+
 ```csharp
 using KalshiSharp.Models.Requests;
 
@@ -568,6 +573,9 @@ Console.WriteLine($"Generated API key: {generated.ApiKeyId}");
 ```
 
 ### Communications
+
+A post-only quote that would cross is rejected when created. A confirmed post-only quote
+can also be rejected at execution if there is crossing liquidity.
 
 ```csharp
 using KalshiSharp.Models.Requests;

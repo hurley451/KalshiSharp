@@ -24,6 +24,9 @@ public sealed record UserOrderUpdate : WebSocketMessage<UserOrderUpdate.MessageB
         /// <summary>Exchange shard where the order resides.</summary>
         public int? ExchangeIndex { get; init; }
 
+        /// <summary>Reason for the latest order update, when supplied.</summary>
+        public string? LastUpdateReason { get; init; }
+
         /// <summary>Order status.</summary>
         public OrderStatus? Status { get; init; }
 
