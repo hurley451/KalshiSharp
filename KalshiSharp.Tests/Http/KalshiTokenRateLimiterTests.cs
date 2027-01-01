@@ -162,6 +162,19 @@ public sealed class KalshiTokenRateLimiterTests
         result.IsBalanceRead.Should().BeFalse();
     }
 
+    [Theory]
+    [InlineData("/trade-api/v2/cfbenchmarks/values?id=BRTI", 50)]
+    [InlineData("https://example.test/trade-api/v2/cfbenchmarks/history/values?timespan=HOUR", 50)]
+    [InlineData("/trade-api/v2/cfbenchmarks-other/values", 17)]
+    [InlineData("/trade-api/v2/markets", 17)]
+    public async Task ClassifyAsync_CfBenchmarksReadsUseFiftyTokens(string uri, int expectedCost)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+        var result = await RateLimitingDelegatingHandler.ClassifyAsync(request, 17, default);
+        result.IsWrite.Should().BeFalse();
+        result.TokenCost.Should().Be(expectedCost);
+    }
+
     [Fact]
     public async Task ClassifyAsync_BalanceReadsUseDedicatedBudget()
     {

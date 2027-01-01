@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using KalshiSharp.Auth;
 using KalshiSharp.Configuration;
 using KalshiSharp.Http;
+using KalshiSharp.Rest.CfBenchmarks;
 using KalshiSharp.Rest.Events;
 using KalshiSharp.Rest.Exchange;
 using KalshiSharp.Rest.Historical;
@@ -32,6 +33,7 @@ namespace KalshiSharp.Rest;
 /// </summary>
 public sealed class KalshiClient : IKalshiClient
 {
+    private readonly ICfBenchmarksClient? _cfBenchmarks;
     private readonly IExchangeClient _exchange;
     private readonly IMarketClient _markets;
     private readonly IEventClient _events;
@@ -116,6 +118,7 @@ public sealed class KalshiClient : IKalshiClient
             httpClientLogger);
 
         // Create sub-clients
+        _cfBenchmarks = new CfBenchmarksClient(kalshiHttpClient);
         _exchange = new ExchangeClient(kalshiHttpClient);
         _markets = new MarketClient(kalshiHttpClient);
         _events = new EventClient(kalshiHttpClient);
@@ -146,6 +149,7 @@ public sealed class KalshiClient : IKalshiClient
     {
         ArgumentNullException.ThrowIfNull(httpClient);
 
+        _cfBenchmarks = new CfBenchmarksClient(httpClient);
         _exchange = new ExchangeClient(httpClient);
         _markets = new MarketClient(httpClient);
         _events = new EventClient(httpClient);
@@ -204,6 +208,16 @@ public sealed class KalshiClient : IKalshiClient
         _communications = null;
         _multivariate = null;
         _weatherPointMarkets = null;
+    }
+
+    /// <inheritdoc />
+    public ICfBenchmarksClient? CfBenchmarks
+    {
+        get
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            return _cfBenchmarks;
+        }
     }
 
     /// <inheritdoc />

@@ -1,3 +1,4 @@
+using KalshiSharp.Rest.CfBenchmarks;
 using KalshiSharp.Rest.Events;
 using KalshiSharp.Rest.Exchange;
 using KalshiSharp.Rest.Historical;
@@ -24,6 +25,9 @@ namespace KalshiSharp.Rest;
 /// </summary>
 public interface IKalshiClient : IDisposable
 {
+    /// <summary>Gets the authenticated CF Benchmarks REST passthrough when supported.</summary>
+    ICfBenchmarksClient? CfBenchmarks => null;
+
     /// <summary>Gets account usage and rate-limit discovery when supported.</summary>
     IAccountClient? Account => null;
 

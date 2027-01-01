@@ -113,6 +113,8 @@ public sealed partial class RateLimitingDelegatingHandler : DelegatingHandler
                 : request.RequestUri?.OriginalString.Split('?', 2)[0] ?? string.Empty;
             var isQuoteStats = request.Method == HttpMethod.Get && balancePath.TrimEnd('/').Equals(
                 "/trade-api/v2/communications/quotes/stats", StringComparison.OrdinalIgnoreCase);
+            var isCfBenchmarks = request.Method == HttpMethod.Get && balancePath.StartsWith(
+                "/trade-api/v2/cfbenchmarks/", StringComparison.OrdinalIgnoreCase);
             return new RateLimitRequest
             {
                 IsWrite = false,
@@ -120,7 +122,7 @@ public sealed partial class RateLimitingDelegatingHandler : DelegatingHandler
                     "/trade-api/v2/portfolio/balance",
                     StringComparison.OrdinalIgnoreCase),
                 IsQuoteStatsRead = isQuoteStats,
-                TokenCost = isQuoteStats ? 1 : defaultTokenCost
+                TokenCost = isQuoteStats ? 1 : isCfBenchmarks ? 50 : defaultTokenCost
             };
         }
 
