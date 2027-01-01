@@ -53,6 +53,7 @@ public sealed record CreateOrderRequestV2
 
     /// <summary>
     /// If true, the order will only be placed if it can rest on the book (maker only).
+    /// A crossing order is rejected with invalid_order and post only cross details.
     /// </summary>
     public bool? PostOnly { get; init; }
 
